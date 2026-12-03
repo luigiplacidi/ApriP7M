@@ -141,6 +141,11 @@ public static class XmlInvoiceParser
             doc.Date = Val(generale, "Data");
             doc.Currency = Val(generale, "Divisa");
             doc.TotalAmount = Val(generale, "ImportoTotaleDocumento");
+
+            foreach (var causale in Els(generale, "Causale"))
+            {
+                doc.Notes.Add(causale.Value.Trim());
+            }
         }
 
         var beniServizi = El(body, "DatiBeniServizi");

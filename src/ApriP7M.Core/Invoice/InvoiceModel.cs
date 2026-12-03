@@ -26,6 +26,8 @@ public sealed class InvoiceDocument
     public string Currency { get; set; } = "";         // Divisa
     public string TotalAmount { get; set; } = "";      // ImportoTotaleDocumento
 
+    public List<string> Notes { get; set; } = new();   // Causali
+
     public List<InvoiceLine> Lines { get; set; } = new();
     public List<VatSummary> VatSummaries { get; set; } = new();
 }

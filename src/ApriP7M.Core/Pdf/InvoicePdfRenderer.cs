@@ -90,6 +90,28 @@ public static class InvoicePdfRenderer
                 row.RelativeItem().Element(c => PartyBox(c, "Cessionario / Committente", invoice.Customer));
             });
 
+            // Causali (note)
+            if (doc.Notes.Count > 0)
+            {
+                for (int i = 0; i < doc.Notes.Count; i++)
+                {
+                    col.Item().Table(table =>
+                    {
+                        table.ColumnsDefinition(c =>
+                        {
+                            c.RelativeColumn(1);
+                        });
+
+                        table.Header(h =>
+                        {
+                            HeaderCell(h, $"Causale {i + 1}");
+                        });
+
+                        BodyCell(table, doc.Notes[i]);
+                    });
+                }
+            }
+
             // Righe
             if (doc.Lines.Count > 0)
             {
