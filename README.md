@@ -62,7 +62,7 @@ facilmente, gli aggiornamenti li gestisce Windows e il pacchetto è firmato dall
 L'installer standalone è una procedura guidata di Windows: fa scegliere la
 cartella di installazione, crea il collegamento sul desktop, può associare i file
 `.p7m` (insieme a `.tsd` e `.m7m`) e `.xml`, e avvia l'app al termine. Aggiunge
-anche la voce del tasto destro su file, `.zip` e cartelle. Gli archivi `.zip`
+anche la voce del tasto destro su file, `.zip` e cartelle (su Windows 11 sotto "Mostra altre opzioni"). Gli archivi `.zip`
 restano apribili dall'app, ma non vengono associati, per non prendere il posto del
 gestore ZIP di Windows.
 
@@ -84,7 +84,7 @@ Per chi converte tante fatture (studi, commercialisti, uffici):
 - 🏷️ Nomi dei PDF chiari, per esempio `2026-01-15_Acme-Srl_2026-001.pdf`; le note di credito iniziano con `NC_`
 - 📊 **Elenco fatture per Excel** in `.xlsx` (o CSV) con date, importi, fornitore e cliente
 - 📝 **Rapporto** di cosa è stato fatto, in PDF da stampare o in CSV, con un testo in alto e il tuo logo
-- 🖱️ Tasto destro **"Converti in PDF con Apri P7M"** sui file `.p7m`, `.xml`, `.tsd` e `.m7m`
+- 🖱️ Tasto destro **"Converti in PDF con Apri P7M"** sui file `.p7m`, `.xml`, `.tsd` e `.m7m`, sugli `.zip` e sulle cartelle; nella versione Store è subito nel menu di Windows 11, con l'icona, anche con tanti file insieme
 - ✅ Se qualche file non si converte, gli altri sono pronti lo stesso: l'esito elenca i file non convertiti con il motivo e cosa fare
 
 <p align="center">
