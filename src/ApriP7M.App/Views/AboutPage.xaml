@@ -4,34 +4,44 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:controls="using:ApriP7M.App.Controls"
+    FontSize="{StaticResource AppBodyFontSize}"
     Background="{ThemeResource ApplicationPageBackgroundThemeBrush}">
 
     <ScrollViewer>
-        <StackPanel Padding="24" Spacing="16" MaxWidth="760" HorizontalAlignment="Left">
-            <TextBlock Text="Informazioni" Style="{StaticResource TitleTextBlockStyle}" />
+        <StackPanel Style="{StaticResource PageRootStyle}">
+            <TextBlock Text="Informazioni e aiuto" Style="{StaticResource PageTitleStyle}"
+                       AutomationProperties.HeadingLevel="Level1" />
 
-            <StackPanel Orientation="Horizontal" Spacing="14">
+            <!-- Colonna "*" e testi che vanno a capo: con il testo grande la riga
+                 non esce dalla finestra. -->
+            <Grid ColumnSpacing="14">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
                 <Image Source="ms-appx:///Assets/Square150x150Logo.png" Width="64" Height="64" />
-                <StackPanel VerticalAlignment="Center" Spacing="2">
-                    <TextBlock Text="Apri P7M" Style="{StaticResource SubtitleTextBlockStyle}" />
-                    <TextBlock x:Name="VersionText"
-                               Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                    <TextBlock Text="Apri, visualizza e converti. Tutto resta sul tuo PC."
-                               Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                    <TextBlock Text="Apri P7M" Style="{StaticResource SubtitleTextBlockStyle}" TextWrapping="Wrap" />
+                    <TextBlock x:Name="VersionText" TextWrapping="Wrap" />
+                    <TextBlock Text="Apri, visualizza e converti. Tutto resta sul tuo PC." TextWrapping="Wrap" />
                 </StackPanel>
-            </StackPanel>
+            </Grid>
 
             <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                    BorderThickness="1" CornerRadius="8" Padding="16">
+                    BorderThickness="1" CornerRadius="8" Padding="24">
                 <StackPanel Spacing="10">
-                    <TextBlock Text="Crediti" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                    <TextBlock Text="Crediti" Style="{StaticResource CardHeadingStyle}"
+                               AutomationProperties.HeadingLevel="Level2" />
                     <TextBlock TextWrapping="Wrap"
-                               Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                               Text="Realizzato da Luigi Placidi. Fatto con pazienza, caffè e qualche file .p7m di troppo." />
-                    <StackPanel Orientation="Horizontal" Spacing="6">
-                        <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                   Text="Fatto orgogliosamente in Italia" />
+                               Text="Realizzato da Luigi Placidi, con pazienza, caffè e qualche file .p7m di troppo." />
+                    <!-- Bandiera a sinistra e testo nella colonna "*": il testo va a capo
+                         invece di uscire dalla finestra a testo grande. -->
+                    <Grid ColumnSpacing="8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
                         <Border VerticalAlignment="Center"
                                 BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
                                 BorderThickness="1" CornerRadius="2">
@@ -41,10 +51,12 @@
                                 <Rectangle Width="6" Height="12" Fill="#CE2B37" />
                             </StackPanel>
                         </Border>
-                    </StackPanel>
+                        <TextBlock Grid.Column="1"
+                                   TextWrapping="Wrap"
+                                   Text="Fatto orgogliosamente in Italia" />
+                    </Grid>
                     <TextBlock TextWrapping="Wrap"
-                               Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                               Text="Apri P7M è pensato per persone normali: chi riceve file via PEC, fatture elettroniche o documenti firmati e vuole semplicemente leggerli." />
+                               Text="Apri P7M è pensato per chi non è esperto: chi riceve file via PEC, fatture elettroniche o documenti firmati e vuole semplicemente leggerli." />
                 </StackPanel>
             </Border>
 
@@ -52,11 +64,11 @@
 
             <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                    BorderThickness="1" CornerRadius="8" Padding="16">
+                    BorderThickness="1" CornerRadius="8" Padding="24">
                 <StackPanel Spacing="8">
-                    <TextBlock Text="Contatti" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                    <TextBlock Text="Contatti" Style="{StaticResource CardHeadingStyle}"
+                               AutomationProperties.HeadingLevel="Level2" />
                     <TextBlock TextWrapping="Wrap"
-                               Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                Text="Per segnalazioni, problemi o suggerimenti puoi scrivere a:" />
                     <HyperlinkButton Content="info@aprip7m.it"
                                      NavigateUri="mailto:info@aprip7m.it" />
@@ -65,31 +77,39 @@
 
             <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                    BorderThickness="1" CornerRadius="8" Padding="16">
+                    BorderThickness="1" CornerRadius="8" Padding="24">
                 <StackPanel Spacing="10">
-                    <TextBlock Text="Cosa non fa" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                    <TextBlock Text="Cosa non fa" Style="{StaticResource CardHeadingStyle}"
+                               AutomationProperties.HeadingLevel="Level2" />
                     <TextBlock TextWrapping="Wrap"
-                               Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                               Text="Apri P7M apre ed estrae il contenuto dei file. Non firma documenti, non verifica il valore legale della firma digitale e non sostituisce gli strumenti ufficiali di verifica." />
+                               Text="Apri P7M apre ed estrae il contenuto dei file. Non firma documenti, non verifica il valore legale della firma digitale e non sostituisce gli strumenti ufficiali di verifica. Non invia le fatture al sistema dell'Agenzia delle Entrate per le fatture (SdI) e non le conserva per legge: per questo servono il tuo gestionale o il commercialista." />
                 </StackPanel>
             </Border>
 
             <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                    BorderThickness="1" CornerRadius="8" Padding="16">
+                    BorderThickness="1" CornerRadius="8" Padding="24">
                 <StackPanel Spacing="10">
-                    <TextBlock Text="Aggiornamenti" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                    <TextBlock Text="Aggiornamenti" Style="{StaticResource CardHeadingStyle}"
+                               AutomationProperties.HeadingLevel="Level2" />
                     <TextBlock TextWrapping="Wrap"
-                               Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                               Text="Gli aggiornamenti sono gestiti dal Microsoft Store." />
+                               x:Name="UpdatesText" />
                     <Button x:Name="CheckUpdatesButton"
-                            Content="Controlla aggiornamenti"
+                            Content="Controlla gli aggiornamenti"
                             Click="CheckUpdates_Click" />
                     <InfoBar x:Name="UpdateBar" IsOpen="False" Severity="Informational"
-                             Title="È disponibile una nuova versione di Apri P7M."
+                             Title="È disponibile una nuova versione di Apri P7M"
                              IsClosable="True">
+                        <InfoBar.Resources>
+                            <ResourceDictionary>
+                                <ResourceDictionary.MergedDictionaries>
+                                    <!-- Verde "è andato bene" vero anche in scuro: vedi Themes/InfoBarSuccess.xaml. -->
+                                    <ResourceDictionary Source="ms-appx:///Themes/InfoBarSuccess.xaml" />
+                                </ResourceDictionary.MergedDictionaries>
+                            </ResourceDictionary>
+                        </InfoBar.Resources>
                         <InfoBar.ActionButton>
-                            <Button Content="Aggiorna da Microsoft Store" Click="OpenStore_Click" />
+                            <Button Content="Aggiorna dal Microsoft Store" Click="OpenStore_Click" />
                         </InfoBar.ActionButton>
                     </InfoBar>
                 </StackPanel>
@@ -97,14 +117,14 @@
 
             <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                    BorderThickness="1" CornerRadius="8" Padding="16">
+                    BorderThickness="1" CornerRadius="8" Padding="24">
                 <StackPanel Spacing="6">
-                    <TextBlock Text="Codice sorgente" Style="{StaticResource BodyStrongTextBlockStyle}" />
-                    <HyperlinkButton Content="Codice su GitHub" Click="OpenGitHub_Click" />
+                    <TextBlock Text="Sito e codice" Style="{StaticResource CardHeadingStyle}"
+                               AutomationProperties.HeadingLevel="Level2" />
                     <HyperlinkButton Content="Sito Apri P7M" NavigateUri="https://aprip7m.it" />
+                    <HyperlinkButton Content="Codice dell'app (per chi è curioso)" Click="OpenGitHub_Click" />
                     <TextBlock TextWrapping="Wrap" Margin="0,8,0,0"
-                               Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                               Text="Creato per mia moglie. Fatto orgogliosamente in Italia. Condiviso con chiunque abbia litigato almeno una volta con un file .p7m." />
+                               Text="Creato per mia moglie. Condiviso con chiunque abbia litigato almeno una volta con un file .p7m." />
                 </StackPanel>
             </Border>
         </StackPanel>

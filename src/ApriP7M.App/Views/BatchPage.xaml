@@ -1,0 +1,506 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="ApriP7M.App.Views.BatchPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:ApriP7M.App.Views"
+    FontSize="{StaticResource AppBodyFontSize}"
+    Background="{ThemeResource ApplicationPageBackgroundThemeBrush}"
+    AllowDrop="True"
+    DragOver="Page_DragOver"
+    DragEnter="Page_DragEnter"
+    DragLeave="Page_DragLeave"
+    Drop="Page_Drop">
+
+    <!-- Ordine pensato per chi non è pratico: prima le sole cose indispensabili
+         (i file, dove salvare), poi le opzioni richiudibili. "Converti", "Interrompi"
+         e l'avanzamento stanno in una barra fissa in fondo, fuori dalla parte che
+         scorre: si vedono sempre, anche a 1000x700 e quando la pagina si apre dal
+         tasto destro con i file già pronti. -->
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <ScrollViewer x:Name="PageScroller" Grid.Row="0">
+        <StackPanel Style="{StaticResource PageRootStyle}">
+
+            <StackPanel Spacing="4">
+                <TextBlock Text="Converti tanti documenti"
+                           Style="{StaticResource PageTitleStyle}"
+                           AutomationProperties.HeadingLevel="Level1" />
+                <TextBlock TextWrapping="Wrap"
+                           Text="Fatture elettroniche e PDF firmati (per esempio contratti o atti): trascinali qui o scegli la cartella dove li tieni. Si convertono tutti in una volta." />
+            </StackPanel>
+
+            <!-- 1. Da dove -->
+            <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                    BorderThickness="1" CornerRadius="8" Padding="24">
+                <StackPanel Spacing="10">
+                    <TextBlock Text="1. Dove sono i file da convertire" Style="{StaticResource CardHeadingStyle}"
+                               AutomationProperties.HeadingLevel="Level2" />
+                    <!-- Uno sotto l'altro: con lo zoom di Windows non escono dalla finestra. -->
+                    <Button x:Name="PickSourceButton"
+                            MinHeight="44"
+                            Content="Scegli la cartella dei file"
+                            AutomationProperties.Name="Scegli la cartella dei file da convertire"
+                            Click="PickSource_Click" />
+                    <Button Content="Oppure scegli i file (anche uno .zip)"
+                            MinHeight="44"
+                            AutomationProperties.Name="Oppure scegli i file (anche uno .zip): uno o più file da convertire"
+                            Click="PickFiles_Click" />
+                    <TextBlock x:Name="SourceText"
+                               Text="Nessuna cartella scelta. Puoi anche trascinare qui i file."
+                               TextWrapping="Wrap" />
+                    <!-- Le opzioni compaiono dopo aver scelto i file: prima non
+                         avevano senso e rendevano il primo passo più difficile. -->
+                    <StackPanel x:Name="SourceOptions" Spacing="4" Visibility="Collapsed">
+                    <CheckBox x:Name="IncludeSubfolders"
+                              Content="Cerca anche nelle cartelle che ci sono dentro"
+                              AutomationProperties.Name="Cerca anche nelle cartelle che ci sono dentro"
+                              Checked="Rescan_Changed" Unchecked="Rescan_Changed" />
+                    <!-- I PDF normali restano fuori se non richiesti: in una cartella come
+                         Download sono bollette e manuali, non documenti da convertire. -->
+                    <CheckBox x:Name="IncludePlainPdfs"
+                              Content="Includi anche i PDF normali, non firmati (vengono solo copiati)"
+                              AutomationProperties.Name="Includi anche i PDF normali, non firmati: vengono solo copiati"
+                              Checked="Rescan_Changed" Unchecked="Rescan_Changed" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- 2. Dove salvare: già pronta una cartella, si può cambiare; oppure
+                 accanto ai file originali. Predefinita la cartella, come sempre. -->
+            <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                    BorderThickness="1" CornerRadius="8" Padding="24">
+                <StackPanel Spacing="10">
+                    <TextBlock Text="2. Dove mettere i PDF" Style="{StaticResource CardHeadingStyle}"
+                               AutomationProperties.HeadingLevel="Level2" />
+                    <!-- Due scelte con "Scegli un'altra cartella" subito sotto la prima,
+                         rientrato: vale solo per "In una cartella" e con "Accanto ai
+                         file originali" sparisce (un pulsante grigio sembrava rotto). -->
+                    <StackPanel x:Name="LocationChoice"
+                                Spacing="6"
+                                AutomationProperties.Name="Dove mettere i PDF">
+                        <RadioButton x:Name="FolderChoice"
+                                     GroupName="BatchLocation"
+                                     IsChecked="True"
+                                     Checked="Location_Changed">
+                            <TextBlock x:Name="FolderChoiceText"
+                                       TextWrapping="Wrap"
+                                       Text="In una cartella: Documenti › Apri P7M - PDF" />
+                        </RadioButton>
+                        <Button x:Name="PickDestinationButton"
+                                Margin="28,0,0,6"
+                                MinHeight="44"
+                                Content="Scegli un'altra cartella"
+                                AutomationProperties.Name="Scegli un'altra cartella dove mettere i PDF"
+                                Click="PickDestination_Click" />
+                        <RadioButton x:Name="NextToChoice"
+                                     GroupName="BatchLocation"
+                                     Checked="Location_Changed"
+                                     AutomationProperties.Name="Accanto ai file originali. I PDF vanno nella stessa cartella di ogni file. Per gli archivi .zip si crea una cartella accanto.">
+                            <StackPanel Spacing="2">
+                                <TextBlock Text="Accanto ai file originali" TextWrapping="Wrap" />
+                                <TextBlock TextWrapping="Wrap"
+                                           Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                           Text="I PDF vanno nella stessa cartella di ogni file. Per gli archivi .zip si crea una cartella accanto." />
+                            </StackPanel>
+                        </RadioButton>
+                    </StackPanel>
+                    <TextBlock TextWrapping="Wrap"
+                               Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                               Text="I file originali restano dove sono e non vengono toccati: si aggiungono solo copie nuove in PDF." />
+                </StackPanel>
+            </Border>
+
+            <!-- 3. Cosa preparare: l'elenco per Excel, deciso prima di convertire. -->
+            <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                    BorderThickness="1" CornerRadius="8" Padding="24">
+                <StackPanel Spacing="10">
+                    <TextBlock Text="3. Cosa preparare" Style="{StaticResource CardHeadingStyle}"
+                               AutomationProperties.HeadingLevel="Level2" />
+                    <CheckBox x:Name="CsvOption"
+                              Content="Crea anche l'Elenco fatture per Excel"
+                              AutomationProperties.Name="Crea anche l'Elenco fatture per Excel"
+                              Checked="CsvOption_Changed" Unchecked="CsvOption_Changed" />
+                    <TextBlock x:Name="CsvOptionNote" TextWrapping="Wrap"
+                               Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                               Text="Un elenco delle fatture che si apre con Excel (data, fornitore, P.IVA, cliente, numero, tipo, imponibile, IVA, totale e valuta), salvato insieme ai PDF." />
+                </StackPanel>
+            </Border>
+
+            <TextBlock TextWrapping="Wrap"
+                       Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                       Text="I PDF sono copie leggibili di cortesia: il documento valido ai fini fiscali resta il file originale (l'XML della fattura o il file .p7m firmato)." />
+
+            <!-- Esito: InfoBar invece del riquadro neutro di prima, così il colore
+                 dice subito come è andata, non solo il testo. Il colore lo decide la
+                 Core (BatchOutcome): verde se almeno un documento è pronto, ocra solo
+                 per interruzione o firme che non corrispondono, rosso se nessuno è
+                 pronto. A fine lavoro la pagina lo porta in vista e ci sposta il focus
+                 (IsTabStop): il suo nome per l'Assistente vocale è il titolo. -->
+            <InfoBar x:Name="ResultPanel"
+                     Visibility="Collapsed"
+                     IsOpen="True"
+                     IsClosable="False"
+                     IsTabStop="True"
+                     UseSystemFocusVisuals="True"
+                     AutomationProperties.LiveSetting="Assertive">
+                <InfoBar.Resources>
+                    <ResourceDictionary>
+                        <ResourceDictionary.MergedDictionaries>
+                            <!-- Verde "è andato bene" vero anche in scuro: vedi Themes/InfoBarSuccess.xaml. -->
+                            <ResourceDictionary Source="ms-appx:///Themes/InfoBarSuccess.xaml" />
+                        </ResourceDictionary.MergedDictionaries>
+                    </ResourceDictionary>
+                </InfoBar.Resources>
+                <InfoBar.Content>
+                    <StackPanel Spacing="10" Margin="0,4,0,0">
+                        <TextBlock x:Name="ResultSummary" TextWrapping="Wrap" />
+                        <TextBlock x:Name="RenamedNote" TextWrapping="Wrap" Visibility="Collapsed" />
+
+                        <!-- Le righe da guardare in un blocco neutro dentro l'esito: con
+                             6 PDF pronti su 8 l'esito resta verde e i 2 file non convertiti
+                             si leggono qui, ognuno con una piccola icona ocra (rossa solo per
+                             la firma che non corrisponde), e sotto il consiglio su cosa fare. -->
+                        <Border x:Name="ProblemBlock"
+                                Visibility="Collapsed"
+                                Background="{ThemeResource SolidBackgroundFillColorQuarternaryBrush}"
+                                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                BorderThickness="1"
+                                CornerRadius="6"
+                                Padding="14,10">
+                            <StackPanel Spacing="4">
+                                <TextBlock x:Name="ProblemTitle"
+                                           Text="Documenti non convertiti"
+                                           TextWrapping="Wrap"
+                                           Style="{StaticResource StrongTextStyle}" />
+                                <!-- Righe che vanno a capo e nessuna selezione: i messaggi lunghi
+                                     si leggono per intero, anche con lo zoom di Windows. Il nome
+                                     del file in grassetto su una riga sua, il motivo sotto. -->
+                                <ListView x:Name="ProblemList"
+                                          IsItemClickEnabled="False"
+                                          SelectionMode="None"
+                                          AutomationProperties.Name="Elenco dei documenti non convertiti">
+                                    <ListView.ItemTemplate>
+                                        <DataTemplate x:DataType="local:BatchProblemRow">
+                                            <Grid Margin="0,6" ColumnSpacing="10"
+                                                  AutomationProperties.Name="{x:Bind Spoken}">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto" />
+                                                    <ColumnDefinition Width="*" />
+                                                </Grid.ColumnDefinitions>
+                                                <FontIcon Glyph="&#xE7BA;"
+                                                          FontSize="14"
+                                                          Margin="0,3,0,0"
+                                                          VerticalAlignment="Top"
+                                                          AutomationProperties.AccessibilityView="Raw"
+                                                          Visibility="{x:Bind IsCaution}"
+                                                          Foreground="{ThemeResource SystemFillColorCautionBrush}" />
+                                                <FontIcon Glyph="&#xEA39;"
+                                                          FontSize="14"
+                                                          Margin="0,3,0,0"
+                                                          VerticalAlignment="Top"
+                                                          AutomationProperties.AccessibilityView="Raw"
+                                                          Visibility="{x:Bind IsSevere}"
+                                                          Foreground="{ThemeResource SystemFillColorCriticalBrush}" />
+                                                <StackPanel Grid.Column="1" Spacing="2">
+                                                    <TextBlock TextWrapping="Wrap">
+                                                        <Run Text="{x:Bind FileName}" FontWeight="SemiBold" /><Run Text="{x:Bind NoteSuffix}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                                    </TextBlock>
+                                                    <TextBlock Text="{x:Bind Message}" TextWrapping="Wrap" />
+                                                </StackPanel>
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ListView.ItemTemplate>
+                                </ListView>
+                                <TextBlock x:Name="ProblemAdviceText"
+                                           Visibility="Collapsed"
+                                           TextWrapping="Wrap"
+                                           Margin="0,4,0,0" />
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Quattro pulsanti affiancati non ci stanno con lo zoom o con il
+                             testo grande: la pagina li mette in colonna (vedi
+                             AdaptiveButtonRow nel costruttore), non un gruppo di stati
+                             dentro l'InfoBar (controllo con template proprio). -->
+                        <!-- "Apri la cartella dei PDF" è l'azione principale (accento); tutti
+                             alti 44 e, in colonna, larghi uguali (Stretch nel pannello a sinistra).
+                             Il testo è un TextBlock che va a capo: in colonna, con il testo di
+                             Windows grande, un'etichetta lunga si legge intera invece di essere
+                             tagliata dal bordo. In riga c'è spazio, e resta su una riga. -->
+                        <StackPanel x:Name="ResultButtonsPanel" Orientation="Horizontal" Spacing="10"
+                                    HorizontalAlignment="Left">
+                            <Button x:Name="OpenDestinationButton"
+                                    Style="{StaticResource AccentButtonStyle}"
+                                    MinHeight="44"
+                                    HorizontalAlignment="Stretch"
+                                    AutomationProperties.Name="Apri la cartella dei PDF"
+                                    Click="OpenDestination_Click">
+                                <TextBlock Text="Apri la cartella dei PDF" TextWrapping="Wrap" TextAlignment="Center" />
+                            </Button>
+                            <Button x:Name="ExportCsvButton"
+                                    MinHeight="44"
+                                    HorizontalAlignment="Stretch"
+                                    AutomationProperties.Name="Salva l'elenco per Excel in un'altra cartella"
+                                    Click="ExportCsv_Click">
+                                <TextBlock x:Name="ExportCsvText"
+                                           Text="Salva l'elenco per Excel…"
+                                           TextWrapping="Wrap"
+                                           TextAlignment="Center" />
+                            </Button>
+                            <Button x:Name="SaveReportButton"
+                                    MinHeight="44"
+                                    HorizontalAlignment="Stretch"
+                                    AutomationProperties.Name="Salva il rapporto della conversione, in PDF da stampare o in CSV per Excel"
+                                    Click="SaveReport_Click">
+                                <TextBlock Text="Salva il rapporto" TextWrapping="Wrap" TextAlignment="Center" />
+                            </Button>
+                            <Button x:Name="ConvertAnotherButton"
+                                    MinHeight="44"
+                                    HorizontalAlignment="Stretch"
+                                    AutomationProperties.Name="Converti altri documenti: azzera la selezione dei file"
+                                    Click="ConvertAnother_Click">
+                                <TextBlock Text="Converti altri documenti" TextWrapping="Wrap" TextAlignment="Center" />
+                            </Button>
+                        </StackPanel>
+                        <TextBlock x:Name="CsvNote" TextWrapping="Wrap" Visibility="Collapsed" />
+                        <TextBlock x:Name="ReportNote" TextWrapping="Wrap" Visibility="Collapsed"
+                                   AutomationProperties.LiveSetting="Polite" />
+                    </StackPanel>
+                </InfoBar.Content>
+            </InfoBar>
+
+            <!-- Invito discreto al sostegno, solo dopo una conversione con
+                 almeno 10 documenti e secondo le regole di SupportPrompts
+                 (SupportMoment.AfterLargeConversion): mai durante il lavoro,
+                 solo sotto l'esito finale. -->
+            <Border x:Name="BatchSupportStrip"
+                    Visibility="Collapsed"
+                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                    BorderThickness="1"
+                    CornerRadius="8"
+                    Padding="16,12">
+                <Grid ColumnSpacing="12" RowSpacing="6">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <TextBlock Grid.Row="0"
+                               Grid.Column="0"
+                               VerticalAlignment="Center"
+                               TextWrapping="Wrap"
+                               Text="Un caffè aiuta Apri P7M a restare gratuito, se ti è stato utile." />
+                    <!-- Chiude l'invito solo per ora: gli inviti restano attivi.
+                         "Non mostrare più" li spegne. -->
+                    <Button Grid.Row="0"
+                            Grid.Column="1"
+                            Width="44" Height="44" Padding="0"
+                            VerticalAlignment="Top"
+                            Click="BatchSupportClose_Click"
+                            ToolTipService.ToolTip="Chiudi"
+                            AutomationProperties.Name="Chiudi invito">
+                        <FontIcon Glyph="&#xE711;" FontSize="12" />
+                    </Button>
+                    <StackPanel x:Name="BatchSupportLinks"
+                                Grid.Row="1"
+                                Grid.Column="0"
+                                Grid.ColumnSpan="2"
+                                Orientation="Horizontal"
+                                Spacing="16">
+                        <HyperlinkButton Content="Sostieni Apri P7M" MinHeight="44" Click="BatchSupportLink_Click" />
+                        <HyperlinkButton Content="Non mostrare più" MinHeight="44" Click="BatchSupportOptOut_Click" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- Opzioni: chiuse all'inizio, chi non le cerca non le vede. -->
+            <Expander x:Name="OptionsExpander"
+                      HorizontalAlignment="Stretch"
+                      HorizontalContentAlignment="Stretch"
+                      Header="Altre opzioni: nome dei PDF, stile"
+                      AutomationProperties.Name="Altre opzioni: nome dei PDF e stile">
+                <StackPanel Spacing="12">
+                    <TextBlock x:Name="NamingLabel" Text="Come vuoi chiamare i PDF?"
+                               Style="{StaticResource StrongTextStyle}" />
+                    <ComboBox x:Name="NamingBox"
+                              HorizontalAlignment="Stretch"
+                              AutomationProperties.Name="Come vuoi chiamare i PDF"
+                              SelectionChanged="Naming_Changed" />
+
+                    <!-- Nome "personalizzato" costruito solo scegliendo da elenchi:
+                         nessuna sintassi da scrivere, nessuna parentesi. -->
+                    <StackPanel x:Name="PatternPanel" Spacing="10" Visibility="Collapsed">
+                        <TextBlock TextWrapping="Wrap"
+                                   Text="Scegli cosa mettere nel nome, nell'ordine che preferisci. Quello che non ti serve lascialo su &quot;(niente)&quot;." />
+
+                        <TextBox x:Name="PrefixBox"
+                                 Header="Testo all'inizio del nome (facoltativo)"
+                                 PlaceholderText="per esempio: Studio Bianchi"
+                                 MaxLength="40"
+                                 AutomationProperties.Name="Testo all'inizio del nome, facoltativo"
+                                 TextChanged="NamePart_Changed" />
+
+                        <ComboBox x:Name="Part1Box" Header="Cosa mettere per primo" HorizontalAlignment="Stretch"
+                                  AutomationProperties.Name="Cosa mettere per primo" SelectionChanged="NamePart_Changed" />
+                        <ComboBox x:Name="Part2Box" Header="Cosa mettere per secondo" HorizontalAlignment="Stretch"
+                                  AutomationProperties.Name="Cosa mettere per secondo" SelectionChanged="NamePart_Changed" />
+                        <ComboBox x:Name="Part3Box" Header="Cosa mettere per terzo" HorizontalAlignment="Stretch"
+                                  AutomationProperties.Name="Cosa mettere per terzo" SelectionChanged="NamePart_Changed" />
+                        <ComboBox x:Name="Part4Box" Header="Cosa mettere per quarto" HorizontalAlignment="Stretch"
+                                  AutomationProperties.Name="Cosa mettere per quarto" SelectionChanged="NamePart_Changed" />
+
+                        <ComboBox x:Name="SeparatorBox" Header="Tra una parte e l'altra"
+                                  HorizontalAlignment="Left" MinWidth="240"
+                                  AutomationProperties.Name="Tra una parte e l'altra"
+                                  SelectionChanged="NamePart_Changed">
+                            <ComboBoxItem Content="trattino basso ( _ )" Tag="_"
+                                          AutomationProperties.Name="trattino basso" />
+                            <ComboBoxItem Content="trattino ( - )" Tag="-"
+                                          AutomationProperties.Name="trattino" />
+                            <ComboBoxItem Content="trattino con spazi ( - )" Tag=" - "
+                                          AutomationProperties.Name="trattino con spazi" />
+                            <ComboBoxItem Content="spazio" Tag=" " />
+                        </ComboBox>
+                    </StackPanel>
+
+                    <Border Background="{ThemeResource SubtleFillColorSecondaryBrush}"
+                            CornerRadius="6" Padding="12">
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="Esempio di come verranno chiamati"
+                                       Style="{StaticResource StrongTextStyle}" />
+                            <TextBlock x:Name="PreviewInvoice" TextWrapping="Wrap" IsTextSelectionEnabled="True"
+                                       AutomationProperties.LiveSetting="Polite" />
+                            <TextBlock x:Name="PreviewOther" TextWrapping="Wrap" IsTextSelectionEnabled="True" />
+                            <TextBlock TextWrapping="Wrap"
+                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                       Text="I tuoi file originali restano come sono: cambia solo il nome dei nuovi PDF." />
+                        </StackPanel>
+                    </Border>
+
+                    <TextBlock Text="Se nella cartella c'è già un PDF con lo stesso nome"
+                               Style="{StaticResource StrongTextStyle}" />
+                    <ComboBox x:Name="ConflictBox"
+                              HorizontalAlignment="Stretch"
+                              SelectedIndex="0"
+                              AutomationProperties.Name="Cosa fare se c'è già un PDF con lo stesso nome">
+                        <ComboBoxItem Content="Tieni tutti e due i PDF (al nuovo aggiunge un numero)" />
+                        <ComboBoxItem Content="Sostituisci il PDF vecchio (non si può annullare)" />
+                        <ComboBoxItem Content="Non creare il PDF e vai avanti" />
+                    </ComboBox>
+
+                    <CheckBox x:Name="ReconvertOption"
+                              Content="Converti di nuovo anche i documenti già fatti"
+                              AutomationProperties.Name="Converti di nuovo anche i documenti già fatti"
+                              Checked="Reconvert_Changed" Unchecked="Reconvert_Changed" />
+                    <TextBlock TextWrapping="Wrap"
+                               Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                               Text="Di solito Apri P7M salta i documenti che ha già convertito nella stessa cartella dei PDF, così non crea doppioni. Spunta qui per rifarli, per esempio con uno stile diverso." />
+
+                    <!-- Spenta di solito: chi non la sceglie ha soltanto i PDF, come sempre. -->
+                    <CheckBox x:Name="AlsoSaveOriginalOption"
+                              AutomationProperties.Name="Salva anche il documento originale contenuto nei file firmati (per le fatture: il file XML)"
+                              Checked="AlsoSaveOriginal_Changed" Unchecked="AlsoSaveOriginal_Changed">
+                        <TextBlock TextWrapping="Wrap"
+                                   Text="Salva anche il documento originale contenuto nei file firmati (per le fatture: il file XML)" />
+                    </CheckBox>
+
+                    <TextBlock Text="Stile del PDF delle fatture" Style="{StaticResource StrongTextStyle}" />
+                    <ComboBox x:Name="BatchThemeCombo"
+                              HorizontalAlignment="Stretch"
+                              AutomationProperties.Name="Stile del PDF delle fatture"
+                              SelectionChanged="BatchTheme_Changed" />
+                    <Button Content="Vedi una fattura di esempio"
+                            MinHeight="44"
+                            AutomationProperties.Name="Vedi una fattura di esempio con lo stile scelto"
+                            Click="PreviewTheme_Click"
+                            HorizontalAlignment="Left" />
+                    <TextBlock x:Name="BatchThemeNote" TextWrapping="Wrap"
+                               Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                               Text="Lo stile scelto vale per tutti i PDF delle fatture, anche per quelle che apri una alla volta." />
+                </StackPanel>
+            </Expander>
+
+        </StackPanel>
+    </ScrollViewer>
+
+        <!-- Barra fissa in fondo: "Converti" sempre visibile, e durante il lavoro
+             l'avanzamento accanto, senza dover scorrere. -->
+        <Border x:Name="ActionBar"
+                Grid.Row="1"
+                Padding="32,12,32,16"
+                BorderThickness="0,1,0,0"
+                Background="{ThemeResource LayerFillColorDefaultBrush}"
+                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}">
+            <!-- Stessa larghezza del contenuto della pagina (960 meno i margini),
+                 allineata a sinistra: la barra di avanzamento non cambia misura. -->
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" MaxWidth="896" />
+                </Grid.ColumnDefinitions>
+            <StackPanel Spacing="8">
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                    <Button x:Name="ConvertButton"
+                            Content="Converti"
+                            Style="{StaticResource PrimaryActionButtonStyle}"
+                            IsEnabled="False"
+                            AutomationProperties.Name="Converti i documenti in PDF"
+                            Click="Convert_Click" />
+                    <Button x:Name="CancelButton"
+                            Content="Interrompi"
+                            Visibility="Collapsed"
+                            MinHeight="44"
+                            AutomationProperties.Name="Interrompi la conversione"
+                            Click="Cancel_Click" />
+                </StackPanel>
+                <!-- Dice sempre perché "Converti" non è ancora premibile: senza
+                     questa riga l'utente crede che l'app sia rotta. -->
+                <TextBlock x:Name="ConvertHint"
+                           TextWrapping="Wrap"
+                           Style="{StaticResource StrongTextStyle}"
+                           AutomationProperties.LiveSetting="Polite" />
+                <StackPanel x:Name="ProgressPanel"
+                            Visibility="Collapsed"
+                            Spacing="6">
+                    <ProgressBar x:Name="Progress" Minimum="0" Maximum="100"
+                                 AutomationProperties.Name="Avanzamento della conversione" />
+                    <TextBlock x:Name="ProgressText"
+                               TextWrapping="Wrap"
+                               AutomationProperties.LiveSetting="Polite" />
+                </StackPanel>
+            </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Evidenziazione durante il trascinamento: bordo tratteggiato color
+             accento e "Rilascia qui" su tutta la pagina. -->
+        <Rectangle x:Name="PageDropHighlight"
+                   Grid.RowSpan="2"
+                   Visibility="Collapsed"
+                   IsHitTestVisible="False"
+                   Stroke="{ThemeResource AccentFillColorDefaultBrush}"
+                   StrokeThickness="3"
+                   StrokeDashArray="8,4" />
+        <Border x:Name="PageDropLabel"
+                Grid.RowSpan="2"
+                Visibility="Collapsed"
+                IsHitTestVisible="False"
+                Background="{ThemeResource SmokeFillColorDefaultBrush}">
+            <TextBlock Text="Rilascia qui"
+                       HorizontalAlignment="Center"
+                       VerticalAlignment="Center"
+                       Style="{StaticResource SubtitleTextBlockStyle}"
+                       Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+        </Border>
+    </Grid>
+</Page>

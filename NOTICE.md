@@ -17,8 +17,9 @@ QuestPDF usa la **Community License**. È **gratuita**, anche per uso commercial
 per: privati, no-profit, istituti accademici e aziende con **fatturato annuo
 inferiore a 1.000.000 USD**. L'idoneità è su auto-certificazione in buona fede.
 
-Apri P7M — app gratuita, source available, di un privato — **rientra pienamente** nella
-Community License. Nessun costo e nessun rischio in questa configurazione.
+Apri P7M — app gratuita di un privato, source available, sostenuta solo da donazioni
+facoltative — ha ricavi molto al di sotto della
+soglia e **rientra pienamente** nella Community License: la libreria non ha costi.
 
 Se in futuro il progetto superasse la soglia (1M USD/anno), ci sono **90 giorni**
 per acquistare una licenza Professional/Enterprise. In alternativa, è disponibile

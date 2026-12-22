@@ -3,223 +3,301 @@
     x:Class="ApriP7M.App.Views.DocumentPreviewPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:ApriP7M.App.Controls"
+    FontSize="{StaticResource AppBodyFontSize}"
     Background="{ThemeResource ApplicationPageBackgroundThemeBrush}">
 
     <Page.Resources>
         <x:Double x:Key="PreviewIconButtonSize">44</x:Double>
     </Page.Resources>
 
-    <VisualStateManager.VisualStateGroups>
-        <VisualStateGroup>
-            <VisualState x:Name="WidePreviewLayout" />
-            <VisualState x:Name="NarrowPreviewLayout">
-                <VisualState.StateTriggers>
-                    <AdaptiveTrigger MinWindowWidth="0" />
-                </VisualState.StateTriggers>
-                <VisualState.Setters>
-                    <Setter Target="FooterActionsColumn.Width" Value="0" />
-                    <Setter Target="FooterActionsRow.Height" Value="Auto" />
-                    <Setter Target="PreviewActions.(Grid.Row)" Value="1" />
-                    <Setter Target="PreviewActions.(Grid.Column)" Value="0" />
-                    <Setter Target="PreviewActions.Orientation" Value="Vertical" />
-                    <Setter Target="PreviewActions.HorizontalAlignment" Value="Stretch" />
-                </VisualState.Setters>
-            </VisualState>
-            <VisualState x:Name="DefaultPreviewLayout">
-                <VisualState.StateTriggers>
-                    <AdaptiveTrigger MinWindowWidth="760" />
-                </VisualState.StateTriggers>
-            </VisualState>
-        </VisualStateGroup>
-    </VisualStateManager.VisualStateGroups>
+    <!-- Intestazione, anteprima e piede stanno in una griglia che non scorre: il piede
+         con i pulsanti di salvataggio è sempre visibile e l'anteprima prende tutto lo
+         spazio che resta. Le righe di pulsanti si adattano alla larghezza misurata
+         (vedi UpdateFooterLayout e AdaptiveButtonRow). -->
+        <Grid x:Name="PageRoot" Padding="24,16,24,20" RowSpacing="10">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
 
-    <Grid Padding="24" RowSpacing="16">
-        <Grid.RowDefinitions>
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="*" />
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
-        </Grid.RowDefinitions>
-
-        <Grid Grid.Row="0" ColumnSpacing="12">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="Auto" />
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="Auto" />
-            </Grid.ColumnDefinitions>
-
-            <Button Grid.Column="0"
-                    Width="{StaticResource PreviewIconButtonSize}"
-                    Height="{StaticResource PreviewIconButtonSize}"
-                    Padding="0"
-                    Click="Close_Click"
-                    ToolTipService.ToolTip="Torna indietro"
-                    AutomationProperties.Name="Torna indietro">
-                <FontIcon Glyph="&#xE72B;" FontSize="16" />
-            </Button>
-
-            <StackPanel Grid.Column="1" Spacing="4" VerticalAlignment="Center">
-                <TextBlock x:Name="ResultTitle"
-                           FontSize="22"
-                           FontWeight="SemiBold"
-                           TextWrapping="Wrap" />
-                <TextBlock x:Name="ResultSubtitle"
-                           Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                           TextWrapping="Wrap" />
-            </StackPanel>
-
-            <Button Grid.Column="2"
-                    Width="{StaticResource PreviewIconButtonSize}"
-                    Height="{StaticResource PreviewIconButtonSize}"
-                    Padding="0"
-                    Click="Close_Click"
-                    ToolTipService.ToolTip="Chiudi anteprima"
-                    AutomationProperties.Name="Chiudi anteprima">
-                <FontIcon Glyph="&#xE711;" FontSize="12" />
-            </Button>
-        </Grid>
-
-        <Border Grid.Row="1"
-                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                BorderThickness="1"
-                CornerRadius="8">
-            <Grid>
-                <WebView2 x:Name="PdfPreview" Visibility="Collapsed" />
-                <TextBox x:Name="TextPreview"
-                         Visibility="Collapsed"
-                         IsReadOnly="True"
-                         AcceptsReturn="True"
-                         TextWrapping="NoWrap"
-                         FontFamily="Cascadia Mono, Consolas"
-                         BorderThickness="0" />
-                <StackPanel x:Name="NoPreview"
-                            Visibility="Collapsed"
-                            HorizontalAlignment="Center"
-                            VerticalAlignment="Center"
-                            MaxWidth="460"
-                            Padding="24"
-                            Spacing="10">
-                    <FontIcon Glyph="&#xE8A5;"
-                              FontSize="44"
-                              Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
-                    <TextBlock Text="Anteprima non disponibile"
-                               HorizontalAlignment="Center"
-                               Style="{StaticResource BodyStrongTextBlockStyle}" />
-                    <TextBlock Text="Il documento è stato estratto correttamente. Puoi salvarlo sul PC."
-                               TextAlignment="Center"
-                               TextWrapping="Wrap"
-                               Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                </StackPanel>
-
-                <!-- Navigazione pagine per i PDF con più pagine -->
-                <StackPanel x:Name="PdfNav"
-                            Orientation="Horizontal"
-                            Spacing="6"
-                            HorizontalAlignment="Center"
-                            VerticalAlignment="Bottom"
-                            Margin="0,0,0,18"
-                            Padding="6,4"
-                            Background="{ThemeResource AcrylicBackgroundFillColorDefaultBrush}"
-                            CornerRadius="20"
-                            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                            BorderThickness="1"
-                            Visibility="Collapsed">
-                    <Button Width="40" Height="40" Padding="0"
-                            Click="PrevPage_Click"
-                            ToolTipService.ToolTip="Pagina precedente"
-                            AutomationProperties.Name="Pagina precedente">
-                        <FontIcon Glyph="&#xE70E;" FontSize="14" />
-                    </Button>
-                    <Button Width="40" Height="40" Padding="0"
-                            Click="NextPage_Click"
-                            ToolTipService.ToolTip="Pagina successiva"
-                            AutomationProperties.Name="Pagina successiva">
-                        <FontIcon Glyph="&#xE70D;" FontSize="14" />
-                    </Button>
-                </StackPanel>
-            </Grid>
-        </Border>
-
-        <!-- Invito discreto al sostegno, mostrato solo ogni tanto dopo che
-             l'utente ha aperto qualche documento. Sempre chiudibile. -->
-        <Border x:Name="SupportStrip"
-                Grid.Row="2"
-                Visibility="Collapsed"
-                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                BorderThickness="1"
-                CornerRadius="8"
-                Padding="16,12">
-            <Grid ColumnSpacing="12">
+            <Grid Grid.Row="0" ColumnSpacing="12">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
-                <FontIcon Grid.Column="0" Glyph="&#xEB51;" FontSize="20"
-                          Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
-                          VerticalAlignment="Center" />
+
+                <Button Grid.Column="0"
+                        VerticalAlignment="Top"
+                        Width="{StaticResource PreviewIconButtonSize}"
+                        Height="{StaticResource PreviewIconButtonSize}"
+                        Padding="0"
+                        Click="Close_Click"
+                        ToolTipService.ToolTip="Torna indietro"
+                        AutomationProperties.Name="Torna indietro">
+                    <Button.KeyboardAccelerators>
+                        <KeyboardAccelerator Key="Escape" />
+                    </Button.KeyboardAccelerators>
+                    <FontIcon Glyph="&#xE72B;" FontSize="16" />
+                </Button>
+
+                <!-- Titolo più piccolo del titolo di pagina: "FORNITORE · n. · data"
+                     può essere lungo e andare a capo, ma non deve mangiare lo
+                     spazio del documento. -->
                 <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
-                    <TextBlock Text="Ti è stato utile?" Style="{StaticResource BodyStrongTextBlockStyle}" />
-                    <TextBlock Text="Apri P7M è gratis e senza pubblicità. Offri un caffè per tenerlo vivo:"
+                    <TextBlock x:Name="ResultTitle"
+                               Style="{StaticResource SubtitleTextBlockStyle}"
                                TextWrapping="Wrap"
-                               Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                    <HyperlinkButton Content="Non mostrare più"
-                                     Padding="0,2,0,0"
-                                     Click="SupportOptOut_Click" />
-                </StackPanel>
-                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                    <Button Content="PayPal"
-                            Style="{StaticResource AccentButtonStyle}"
-                            Click="SupportPayPal_Click" />
-                    <Button x:Name="SupportSatispayButton"
-                            Content="Satispay"
-                            Visibility="Collapsed"
-                            Click="SupportSatispay_Click" />
-                    <Button Width="36" Height="36" Padding="0"
-                            Click="SupportClose_Click"
-                            ToolTipService.ToolTip="Chiudi"
-                            AutomationProperties.Name="Chiudi invito">
-                        <FontIcon Glyph="&#xE711;" FontSize="12" />
-                    </Button>
+                               AutomationProperties.HeadingLevel="Level1" />
+                    <TextBlock x:Name="ResultSubtitle"
+                               TextWrapping="Wrap"
+                               MaxLines="3"
+                               TextTrimming="CharacterEllipsis" />
+                    <!-- Chi ha firmato, in una frase: solo se il documento ha firme.
+                         Sta nell'area del titolo, così nascosto non lascia spazio vuoto. -->
+                    <controls:SignatureBanner x:Name="SignatureInfoBanner" Margin="0,6,0,0" />
                 </StackPanel>
             </Grid>
-        </Border>
 
-        <Grid Grid.Row="3" ColumnSpacing="12" RowSpacing="10">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition x:Name="FooterActionsColumn" Width="Auto" />
-            </Grid.ColumnDefinitions>
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto" />
-                <RowDefinition x:Name="FooterActionsRow" Height="0" />
-            </Grid.RowDefinitions>
+            <!-- Solo se il file aperto contiene più documenti (un archivio): dice
+                 quale si vede e permette di passare agli altri. -->
+            <Grid x:Name="DocumentNav"
+                  Grid.Row="1"
+                  Visibility="Collapsed"
+                  ColumnSpacing="12"
+                  RowSpacing="8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition x:Name="DocumentNavButtonsColumn" Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <TextBlock x:Name="DocumentPositionText"
+                           Grid.Row="0"
+                           Grid.Column="0"
+                           VerticalAlignment="Center"
+                           TextWrapping="Wrap"
+                           Style="{StaticResource StrongTextStyle}"
+                           AutomationProperties.LiveSetting="Polite" />
+                <StackPanel x:Name="DocumentNavButtons"
+                            Grid.Row="0"
+                            Grid.Column="1"
+                            Orientation="Horizontal"
+                            Spacing="8">
+                    <Button x:Name="PreviousDocumentButton"
+                            Content="Precedente"
+                            MinHeight="44"
+                            MinWidth="44"
+                            AutomationProperties.HelpText="Mostra il documento precedente dell'archivio"
+                            Click="PreviousDocument_Click" />
+                    <Button x:Name="NextDocumentButton"
+                            Content="Successivo"
+                            MinHeight="44"
+                            MinWidth="44"
+                            AutomationProperties.HelpText="Mostra il documento successivo dell'archivio"
+                            Click="NextDocument_Click" />
+                </StackPanel>
+            </Grid>
 
-            <TextBlock Grid.Column="0"
-                       Text="Anteprima sul tuo computer: il documento non viene caricato da nessuna parte."
-                       VerticalAlignment="Center"
-                       Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                           TextWrapping="Wrap" />
+            <!-- MinHeight 140 e non 200: a 1000x700 con riquadro firma e promemoria
+                 della fattura il piede con "Salva in PDF" non deve mai finire fuori. -->
+            <Border Grid.Row="2"
+                    MinHeight="140"
+                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                    BorderThickness="1"
+                    CornerRadius="8">
+                <Grid>
+                    <WebView2 x:Name="PdfPreview"
+                              Visibility="Collapsed"
+                              AutomationProperties.Name="Anteprima del documento" />
+                    <TextBox x:Name="TextPreview"
+                             Visibility="Collapsed"
+                             IsReadOnly="True"
+                             AcceptsReturn="True"
+                             TextWrapping="NoWrap"
+                             FontFamily="Cascadia Mono, Consolas"
+                             BorderThickness="0"
+                             AutomationProperties.Name="Anteprima del documento" />
+                    <StackPanel x:Name="NoPreview"
+                                Visibility="Collapsed"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                MaxWidth="460"
+                                Padding="24"
+                                Spacing="10">
+                        <FontIcon Glyph="&#xE8A5;"
+                                  FontSize="44"
+                                  Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+                        <TextBlock x:Name="NoPreviewTitle"
+                                   Text="Qui non si può mostrare"
+                                   HorizontalAlignment="Center"
+                                   Style="{StaticResource StrongTextStyle}" />
+                        <TextBlock x:Name="NoPreviewMessage"
+                                   Text="Il documento è aperto, ma non è di un tipo che si vede in anteprima. Puoi salvarlo sul PC con i pulsanti qui sotto e aprirlo con il programma adatto."
+                                   TextAlignment="Center"
+                                   TextWrapping="Wrap" />
+                    </StackPanel>
 
-            <StackPanel x:Name="PreviewActions"
-                        Grid.Column="1"
-                        Orientation="Horizontal"
-                        Spacing="8">
-                <Button x:Name="SavePdfButton"
-                        Content="Salva PDF"
-                        Style="{StaticResource AccentButtonStyle}"
-                        Click="SavePdf_Click" />
-                <Button x:Name="SaveAttachmentsButton"
-                        Content="Salva allegati"
+                    <!-- Visibile dall'inizio dell'anteprima finché il PDF non ha
+                         finito di caricare (o si passa al fallback): senza, su un
+                         file grande la finestra sembra ferma senza spiegazione. -->
+                    <ProgressRing x:Name="PreviewLoading"
+                                  Width="48"
+                                  Height="48"
+                                  HorizontalAlignment="Center"
+                                  VerticalAlignment="Center"
+                                  Visibility="Collapsed"
+                                  AutomationProperties.Name="Caricamento dell'anteprima in corso" />
+                </Grid>
+            </Border>
+
+            <!-- Conferma e invito: se sono alti scorrono qui dentro, senza spingere il piede fuori. -->
+            <ScrollViewer x:Name="InfoScroller" Grid.Row="3" Visibility="Collapsed" MaxHeight="180" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" HorizontalScrollMode="Disabled">
+            <StackPanel Spacing="10">
+                <!-- Conferma di salvataggio: dove è finito il file, con la cartella a un clic. -->
+                <InfoBar x:Name="SaveInfo"
+                         IsOpen="False"
+                         IsClosable="True">
+                    <InfoBar.Resources>
+                        <ResourceDictionary>
+                            <ResourceDictionary.MergedDictionaries>
+                                <!-- Verde "è andato bene" vero anche in scuro: vedi Themes/InfoBarSuccess.xaml. -->
+                                <ResourceDictionary Source="ms-appx:///Themes/InfoBarSuccess.xaml" />
+                            </ResourceDictionary.MergedDictionaries>
+                        </ResourceDictionary>
+                    </InfoBar.Resources>
+                    <InfoBar.ActionButton>
+                        <Button x:Name="SaveInfoOpenFolder"
+                                Content="Apri la cartella"
+                                MinHeight="44"
+                                AutomationProperties.Name="Apri la cartella dove è stato salvato il file, con il file selezionato"
+                                Click="SaveInfoOpenFolder_Click" />
+                    </InfoBar.ActionButton>
+                </InfoBar>
+
+                <!-- Invito discreto al sostegno, mostrato solo ogni tanto e solo dopo
+                     un salvataggio riuscito (mai alla sola apertura). Sempre chiudibile. -->
+                <Border x:Name="SupportStrip"
                         Visibility="Collapsed"
-                        Click="SaveAttachments_Click" />
-                <Button Content="Salva originale"
-                        Click="SaveOriginal_Click" />
-                <Button Content="Chiudi"
-                        Click="Close_Click" />
+                        Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                        BorderThickness="1"
+                        CornerRadius="8"
+                        Padding="16,12">
+                    <Grid x:Name="SupportStripGrid" ColumnSpacing="12" RowSpacing="10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <FontIcon Grid.Column="0" Glyph="&#xEB51;" FontSize="20"
+                                  Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                                  VerticalAlignment="Center" />
+                        <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                            <TextBlock Text="Ti è stato utile?" Style="{StaticResource StrongTextStyle}"
+                                       AutomationProperties.HeadingLevel="Level2" />
+                            <TextBlock Text="Tutto gratis, senza pubblicità. Se vuoi, un caffè facoltativo aiuta Apri P7M a restare così."
+                                       TextWrapping="Wrap" />
+                            <HyperlinkButton Content="Non mostrare più"
+                                             MinHeight="44"
+                                             Padding="0,2,0,0"
+                                             Click="SupportOptOut_Click" />
+                        </StackPanel>
+                        <StackPanel x:Name="SupportStripButtons"
+                                    Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                            <Button Content="PayPal"
+                                    MinHeight="44"
+                                    HorizontalAlignment="Stretch"
+                                    AutomationProperties.Name="PayPal: offri un caffè"
+                                    Click="SupportPayPal_Click" />
+                            <Button x:Name="SupportSatispayButton"
+                                    Content="Satispay"
+                                    MinHeight="44"
+                                    HorizontalAlignment="Stretch"
+                                    Visibility="Collapsed"
+                                    AutomationProperties.Name="Satispay: offri un caffè"
+                                    Click="SupportSatispay_Click" />
+                            <Button Width="44" Height="44" Padding="0"
+                                    HorizontalAlignment="Stretch"
+                                    Click="SupportClose_Click"
+                                    ToolTipService.ToolTip="Chiudi"
+                                    AutomationProperties.Name="Chiudi invito">
+                                <FontIcon Glyph="&#xE711;" FontSize="12" />
+                            </Button>
+                        </StackPanel>
+                    </Grid>
+                </Border>
             </StackPanel>
+            </ScrollViewer>
+
+            <Grid x:Name="FooterGrid" Grid.Row="4" ColumnSpacing="12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <!-- Promemoria per le fatture: il PDF basta per leggere/stampare, ma il
+                     file arrivato con la PEC resta quello che vale per il fisco. -->
+                <TextBlock x:Name="InvoiceSaveHint"
+                           Grid.Row="0"
+                           Grid.Column="0"
+                           Visibility="Collapsed"
+                           VerticalAlignment="Center"
+                           TextWrapping="Wrap"
+                           Text="Il PDF va benissimo da leggere e stampare. Tieni comunque anche il file arrivato con la PEC: è quello che vale per il fisco." />
+
+                <StackPanel x:Name="PreviewActions"
+                            Grid.Column="1"
+                            Orientation="Horizontal"
+                            HorizontalAlignment="Right"
+                            Spacing="8">
+                    <Button x:Name="PrintButton"
+                            Content="Stampa"
+                            MinHeight="44"
+                            HorizontalAlignment="Stretch"
+                            Visibility="Collapsed"
+                            Click="Print_Click"
+                            ToolTipService.ToolTip="Stampa il PDF mostrato nell'anteprima">
+                        <Button.KeyboardAccelerators>
+                            <KeyboardAccelerator Key="P" Modifiers="Control" />
+                        </Button.KeyboardAccelerators>
+                    </Button>
+                    <Button x:Name="SavePdfButton"
+                            Content="Salva in PDF"
+                            MinHeight="44"
+                            HorizontalAlignment="Stretch"
+                            Style="{StaticResource AccentButtonStyle}"
+                            Click="SavePdf_Click">
+                        <Button.KeyboardAccelerators>
+                            <KeyboardAccelerator Key="S" Modifiers="Control" />
+                        </Button.KeyboardAccelerators>
+                    </Button>
+                    <Button x:Name="SaveAttachmentsButton"
+                            Content="Salva allegati"
+                            MinHeight="44"
+                            HorizontalAlignment="Stretch"
+                            Visibility="Collapsed"
+                            Click="SaveAttachments_Click" />
+                    <Button x:Name="SaveOriginalButton"
+                            Content="Salva il file"
+                            MinHeight="44"
+                            HorizontalAlignment="Stretch"
+                            Click="SaveOriginal_Click" />
+                </StackPanel>
+            </Grid>
         </Grid>
-    </Grid>
 </Page>

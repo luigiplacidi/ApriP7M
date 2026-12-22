@@ -21,5 +21,11 @@ public enum FileKind
     Xml,
 
     /// <summary>Archivio ZIP che può contenere XML/P7M.</summary>
-    Zip
+    Zip,
+
+    /// <summary>File con marca temporale RFC 5544 (.tsd): contiene il documento (di solito un .p7m) e la marca.</summary>
+    Tsd,
+
+    /// <summary>File con marca temporale .m7m: messaggio MIME con un .p7m e la risposta della TSA.</summary>
+    M7m
 }

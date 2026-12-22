@@ -44,6 +44,33 @@ public class FileTypeDetectorTests
         Assert.Equal(FileKind.Xml, FileTypeDetector.Detect(xml, "dati.xml"));
     }
 
+    [Theory]
+    [InlineData("contratto.docx")]
+    [InlineData("bilancio.xlsx")]
+    [InlineData("lettera.odt")]
+    public void Detect_RealPdfOrXmlBytes_WinOverAnOfficeName(string name)
+    {
+        // "contratto.docx.p7m" che dentro è un PDF: si vede come PDF, non si
+        // salva com'è con un nome da Word che non si aprirebbe.
+        Assert.Equal(FileKind.Pdf, FileTypeDetector.Detect("%PDF-1.7 ..."u8.ToArray(), name));
+        Assert.Equal(FileKind.Xml, FileTypeDetector.Detect("<?xml version=\"1.0\"?><root/>"u8.ToArray(), name));
+        var invoice = Encoding.UTF8.GetBytes(
+            "<?xml version=\"1.0\"?><p:FatturaElettronica xmlns:p=\"x\"><a/></p:FatturaElettronica>");
+        Assert.Equal(FileKind.InvoiceXml, FileTypeDetector.Detect(invoice, name));
+    }
+
+    [Fact]
+    public void Detect_OfficeName_CountsOnlyWhenTheContentIsAZip()
+    {
+        // Intestazione ZIP parziale (i byte non bastano a dire che è Word): vale il nome.
+        byte[] zipStart = { 0x50, 0x4B, 0x03, 0x04, 0x00 };
+        Assert.Equal(FileKind.Unknown, FileTypeDetector.Detect(zipStart, "contratto.docx"));
+        Assert.Equal(FileKind.Zip, FileTypeDetector.Detect(zipStart, "fatture.zip"));
+
+        // Né ZIP né PDF né XML: resta un documento sconosciuto, salvato com'è.
+        Assert.Equal(FileKind.Unknown, FileTypeDetector.Detect("testo qualsiasi"u8.ToArray(), "contratto.docx"));
+    }
+
     [Fact]
     public void ToGenericLabel_NeverLeaksFileName()
     {

@@ -11,7 +11,8 @@ public sealed record UpdateCheckResult(bool UpdateAvailable, string? LatestVersi
 /// Astrae l'integrazione con il Microsoft Store, così da poterla simulare in
 /// sviluppo (dove StoreContext non è disponibile fuori da un pacchetto firmato).
 ///
-/// Nessuna di queste operazioni invia documenti, nomi file o dati personali.
+/// Nessuna di queste operazioni invia documenti, nomi file o dati personali:
+/// si usano solo le API Store locali del sistema.
 /// </summary>
 public interface IStoreService
 {
@@ -23,4 +24,11 @@ public interface IStoreService
 
     /// <summary>Mostra la richiesta di recensione nativa del Microsoft Store.</summary>
     Task RequestReviewAsync();
+
+    /// <summary>
+    /// Mostra il dialogo nativo "vota e recensisci" dello Store (una volta,
+    /// deciso da chi chiama). Funziona solo nella versione pacchettizzata dallo
+    /// Store: fuori da lì non deve far cadere l'app.
+    /// </summary>
+    Task RequestRateAndReviewAsync();
 }

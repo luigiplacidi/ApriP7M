@@ -19,6 +19,10 @@
     <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
     <SatelliteResourceLanguages>it-IT</SatelliteResourceLanguages>
     <Nullable>enable</Nullable>
+    <!-- Main scritto a mano (Program.cs): la voce "Converti in PDF con Apri P7M"
+         del tasto destro passa gli avvii successivi alla finestra già aperta
+         prima che ne nasca un'altra. -->
+    <DefineConstants>$(DefineConstants);DISABLE_XAML_GENERATED_MAIN</DefineConstants>
   </PropertyGroup>
 
   <ItemGroup>
@@ -36,4 +40,27 @@
     <Manifest Include="$(ApplicationManifest)" />
   </ItemGroup>
 
+  <!-- Logo della barra del titolo e di Informazioni: nel pacchetto MSIX ci sono
+       già, ma la versione con installer (WindowsPackageType=None) li cerca
+       accanto al programma. Senza copia il logo spariva lasciando un buco. -->
+  <ItemGroup>
+    <Content Update="Assets\Square44x44Logo.png;Assets\Square150x150Logo.png"
+             CopyToOutputDirectory="PreserveNewest"
+             CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <!-- Gestore del menu breve del tasto destro (versione Store, solo x64):
+       lo compila build\Build-ShellMenu.ps1, che serve il compilatore C++.
+       Il manifesto lo dichiara; gli script del pacchetto controllano che ci sia. -->
+  <PropertyGroup>
+    <ShellMenuDll>$(MSBuildThisFileDirectory)..\ApriP7M.ShellMenu\bin\x64\ApriP7M.ShellMenu.dll</ShellMenuDll>
+  </PropertyGroup>
+  <!-- Solo nel pacchetto MSIX: l'installer (WindowsPackageType=None) usa la voce
+       del registro e non deve portarsi dietro la DLL. -->
+  <ItemGroup Condition="'$(Platform)' == 'x64' And '$(WindowsPackageType)' != 'None' And Exists('$(ShellMenuDll)')">
+    <Content Include="$(ShellMenuDll)"
+             Link="ApriP7M.ShellMenu.dll"
+             CopyToOutputDirectory="PreserveNewest"
+             CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>

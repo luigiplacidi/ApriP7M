@@ -1,5 +1,6 @@
 using System.Threading.Tasks;
 using ApriP7M.App.Services;
+using ApriP7M.Core.Launch;
 using ApriP7M.Core.Settings;
 using Microsoft.UI;
 using Microsoft.UI.Windowing;
@@ -20,6 +21,7 @@ public partial class App : Application
     public App()
     {
         InitializeComponent();
+        CrashLogService.MarkSessionStart();
         Settings = SettingsService.Load();
 
         // Rete di sicurezza: i crash "unknown" dello Store non ci dicono nulla,
@@ -44,13 +46,118 @@ public partial class App : Application
 
     protected override void OnLaunched(LaunchActivatedEventArgs args)
     {
-        var activationFilePath = Environment.GetCommandLineArgs()
-            .Skip(1)
-            .FirstOrDefault(File.Exists);
+        // Niente File.Exists sul thread UI: su un percorso di rete irraggiungibile
+        // bloccherebbe l'avvio per secondi. Si passa il primo argomento non vuoto
+        // così com'è; HomeViewModel.OpenFileAsync controlla e mostra l'avviso se
+        // il file non esiste (o l'argomento non è affatto un percorso).
+        // La richiesta l'ha già letta Program.Main (ConvertRequestCollector.Parse).
+        var request = Program.StartupRequest;
 
-        MainWindow = new MainWindow(activationFilePath);
+        if (request.IsConvert)
+        {
+            // Tasto destro "Converti in PDF con Apri P7M": si apre la pagina
+            // Converti con i file scelti, anche quelli degli avvii arrivati
+            // mentre la finestra nasceva. Niente parte da solo: l'utente vede
+            // l'elenco e preme "Converti".
+            var early = ConvertActivation.Attach(
+                Microsoft.UI.Dispatching.DispatcherQueue.GetForCurrentThread(),
+                paths => (MainWindow as MainWindow)?.AddConvertPaths(paths));
+            MainWindow = new MainWindow(convertPaths: ConvertRequestCollector.Merge(request.Paths, early));
+        }
+        else
+        {
+            MainWindow = new MainWindow(request.Paths.FirstOrDefault());
+        }
+
+        // I dialoghi dello Store (recensione) vanno agganciati alla
+        // finestra: in WinUI 3 senza handle non compaiono.
+        ApriP7M.Store.MicrosoftStoreService.OwnerWindow =
+            WinRT.Interop.WindowNative.GetWindowHandle(MainWindow);
+
         ApplyTheme(Settings.Theme);
         MainWindow.Activate();
+
+        // Anteprime rimaste da sessioni precedenti (fatture di esempio e copie
+        // per il visualizzatore): nessun file temporaneo deve restare in giro.
+        _ = Task.Run(() =>
+        {
+            InvoiceThemePicker.DeleteOldPreviews();
+            Views.DocumentPreviewPage.DeleteLeftoverPreviews();
+            DeleteLegacyProFile();
+        });
+
+        CompleteSignedFileAssociationsInBackground();
+    }
+
+    /// <summary>
+    /// Una volta sola dopo l'aggiornamento alla 2.0, solo nella versione con
+    /// installer: chi apriva già i .p7m con Apri P7M apre così anche i file con
+    /// marca temporale (.tsd, .m7m). Il registro si tocca fuori dal thread UI;
+    /// le impostazioni si salvano sul thread UI, come sempre.
+    /// </summary>
+    private static void CompleteSignedFileAssociationsInBackground()
+    {
+        try
+        {
+            if (Settings.SignedFileAssociationsCompleted || Services.FileAssociationService.IsPackaged())
+            {
+                return;
+            }
+
+            var ui = Microsoft.UI.Dispatching.DispatcherQueue.GetForCurrentThread();
+            _ = Task.Run(() =>
+            {
+                try
+                {
+                    if (Services.FileAssociationService.CompleteSignedFileAssociationsOnce(Settings))
+                    {
+                        ui?.TryEnqueue(() =>
+                        {
+                            try
+                            {
+                                SaveSettings();
+                            }
+                            catch
+                            {
+                                // Non salvato: il controllo si rifà al prossimo avvio, senza danni.
+                            }
+                        });
+                    }
+                }
+                catch
+                {
+                    // Registro non scrivibile: resta l'interruttore nelle Impostazioni.
+                }
+            });
+        }
+        catch
+        {
+            // Mai un errore all'avvio per questo.
+        }
+    }
+
+    /// <summary>
+    /// Le vecchie installazioni con Pro lasciavano <c>pro.dat</c> nella cartella
+    /// dei dati: ora l'app non lo usa né lo descrive più, quindi lo si toglie
+    /// (best effort, mai un errore).
+    /// </summary>
+    private static void DeleteLegacyProFile()
+    {
+        try
+        {
+            var path = Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                "Apri P7M",
+                "pro.dat");
+            if (File.Exists(path))
+            {
+                File.Delete(path);
+            }
+        }
+        catch
+        {
+            // Pulizia best effort.
+        }
     }
 
     public static void SaveSettings()

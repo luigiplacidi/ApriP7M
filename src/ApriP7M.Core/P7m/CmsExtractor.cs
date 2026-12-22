@@ -1,4 +1,5 @@
 using ApriP7M.Core.Detection;
+using ApriP7M.Core.Signatures;
 using Org.BouncyCastle.Asn1;
 using Org.BouncyCastle.Cms;
 
@@ -9,8 +10,9 @@ namespace ApriP7M.Core.P7m;
 /// incluso il profilo CAdES (CAdES-BES/-T), usando BouncyCastle.
 ///
 /// IMPORTANTE: questa classe NON verifica la validità legale della firma né la
-/// catena di certificati. Si limita a recuperare il contenuto firmato
-/// (encapContentInfo), come richiesto dal progetto.
+/// catena di certificati. Recupera il contenuto firmato (encapContentInfo) e
+/// legge, solo dal file e senza rete, i dati delle firme della busta
+/// (<see cref="SignatureReader"/>).
 /// </summary>
 public static class CmsExtractor
 {
@@ -41,7 +43,11 @@ public static class CmsExtractor
     /// Nome del file di partenza (es. "documento.pdf.p7m"), usato solo per dedurre
     /// l'estensione del contenuto. Non viene mai loggato.
     /// </param>
-    public static CmsExtractionResult Extract(byte[] p7mBytes, string originalFileName)
+    /// <param name="envelopeLevel">
+    /// Livello di questa busta nelle buste annidate (1 = la più esterna):
+    /// finisce in <see cref="SignatureInfo.EnvelopeLevel"/>.
+    /// </param>
+    public static CmsExtractionResult Extract(byte[] p7mBytes, string originalFileName, int envelopeLevel = 1)
     {
         if (p7mBytes is null || p7mBytes.Length == 0)
         {
@@ -97,7 +103,11 @@ public static class CmsExtractor
         {
             Content = content,
             ContentKind = kind,
-            SuggestedExtension = ExtensionFor(kind, innerName)
+            SuggestedExtension = ExtensionFor(kind, innerName, content),
+            // Mai un'eccezione da qui: una firma illeggibile non impedisce di
+            // aprire il documento, risulta solo "non controllabile".
+            Signatures = SignatureReader.Read(signedData, envelopeLevel),
+            Timestamps = SignatureReader.ReadTimestamps(signedData)
         };
     }
 
@@ -105,7 +115,7 @@ public static class CmsExtractor
     /// Alcuni .p7m sono codificati in Base64 (PEM-like) anziché DER binario.
     /// Riconosce il caso e converte in DER; altrimenti restituisce l'input.
     /// </summary>
-    private static byte[] NormalizeToDer(byte[] bytes)
+    internal static byte[] NormalizeToDer(byte[] bytes)
     {
         // DER inizia tipicamente con 0x30 (SEQUENCE). Se il primo byte è
         // stampabile, proviamo a interpretarlo come Base64.
@@ -114,18 +124,37 @@ public static class CmsExtractor
             return bytes;
         }
 
+        // Testo base64, con o senza righe PEM ("-----BEGIN CMS-----",
+        // "-----BEGIN PKCS7-----", ...), a capo ogni 64/76 caratteri o tutto su
+        // una riga. Si tolgono le righe "-----...-----" e ogni spazio/a capo.
+        var sb = new System.Text.StringBuilder(bytes.Length);
+        foreach (var rawLine in System.Text.Encoding.UTF8.GetString(bytes).Split('\n'))
+        {
+            var line = rawLine.Trim('\uFEFF', ' ', '\t', '\r');
+            if (line.StartsWith("-----", StringComparison.Ordinal))
+            {
+                continue;
+            }
+
+            foreach (var c in line)
+            {
+                if (!char.IsWhiteSpace(c))
+                {
+                    sb.Append(c);
+                }
+            }
+        }
+
+        if (sb.Length == 0)
+        {
+            return bytes;
+        }
+
         try
         {
-            var text = System.Text.Encoding.ASCII.GetString(bytes).Trim();
-            // Rimuove eventuali header PEM.
-            text = text.Replace("-----BEGIN PKCS7-----", string.Empty)
-                       .Replace("-----END PKCS7-----", string.Empty)
-                       .Replace("\r", string.Empty)
-                       .Replace("\n", string.Empty)
-                       .Trim();
-            return Convert.FromBase64String(text);
+            return Convert.FromBase64String(sb.ToString());
         }
-        catch
+        catch (FormatException)
         {
             // Non era Base64: torna il buffer originale e lascia decidere al parser.
             return bytes;
@@ -144,17 +173,28 @@ public static class CmsExtractor
             : fileName;
     }
 
-    private static string ExtensionFor(FileKind kind, string innerName) => kind switch
+    private static string ExtensionFor(FileKind kind, string innerName, byte[] content) => kind switch
     {
         FileKind.Pdf => "pdf",
         FileKind.InvoiceXml or FileKind.Xml => "xml",
         FileKind.Zip => "zip",
+        // Un documento da ufficio dice da sé che cosa è: vale più del nome,
+        // che può mancare ("contratto.p7m") o essere storpiato ("contratto.docx (1).p7m").
+        _ when OfficeDocumentDetector.TryGetExtension(content, out var office) && office.Length > 0 => office,
         _ => GuessExtension(innerName)
     };
 
     private static string GuessExtension(string innerName)
     {
-        var ext = Path.GetExtension(innerName).TrimStart('.');
-        return string.IsNullOrEmpty(ext) ? "bin" : ext.ToLowerInvariant();
+        // Il nome arriva da chi ha firmato il file: si ripulisce da caratteri
+        // invisibili (es. inversione del testo) e si accetta solo un'estensione
+        // plausibile. Se è un tipo eseguibile ("fattura.exe.p7m") resta com'è:
+        // è l'app ad avvisare prima di salvarlo (AttachmentNaming.IsPotentiallyDangerous).
+        var clean = Invoice.AttachmentNaming.SanitizeFileName(innerName);
+        var dot = clean.LastIndexOf('.');
+        var ext = dot < 0 ? string.Empty : clean[(dot + 1)..];
+        return ext.Length is >= 1 and <= 10 && ext.All(char.IsAsciiLetterOrDigit)
+            ? ext.ToLowerInvariant()
+            : "bin";
     }
 }

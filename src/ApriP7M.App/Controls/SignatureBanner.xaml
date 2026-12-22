@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="ApriP7M.App.Controls.SignatureBanner"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Visibility="Collapsed">
+
+    <!-- Riquadro compatto sotto il titolo, per lasciare spazio al documento anche a
+         1000x700: la frase (prima la buona notizia, poi l'eventuale dubbio) con
+         "Dettagli della firma" accanto, e sotto l'avvertenza su tutta la larghezza,
+         così sta su una riga sola. Se lo spazio non basta il pulsante va in fondo
+         e la frase prende tutta la riga (vedi il costruttore). -->
+    <Border x:Name="BannerBorder"
+            Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+            BorderThickness="1"
+            CornerRadius="8"
+            Padding="12,6">
+
+        <!-- Tre aspetti, come il colore dice la gravità in tutta l'app:
+             Ok = spunta verde; Info = "i" grigia (non l'accento di Windows, che
+             può essere giallo o arancio e sembrerebbe ocra), sfondo di sempre
+             (certificato non qualificato, marca non controllabile: per leggere e
+             stampare non cambia nulla); Error = sfondo e bordo rossi del sistema,
+             icona di errore e "Attenzione: …" in grassetto (la firma non corrisponde).
+             Stati e non pennelli impostati da codice: così i colori seguono il
+             tema scelto nell'app, anche l'alto contrasto. Il grassetto non è qui:
+             solo la frase "Attenzione: …" lo è, e la mette il codice (Show). -->
+        <VisualStateManager.VisualStateGroups>
+            <VisualStateGroup x:Name="ToneStates">
+                <VisualState x:Name="OkTone" />
+                <VisualState x:Name="InfoTone">
+                    <VisualState.Setters>
+                        <Setter Target="OkIcon.Visibility" Value="Collapsed" />
+                        <Setter Target="InfoIcon.Visibility" Value="Visible" />
+                    </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="ErrorTone">
+                    <VisualState.Setters>
+                        <Setter Target="OkIcon.Visibility" Value="Collapsed" />
+                        <Setter Target="ErrorIcon.Visibility" Value="Visible" />
+                        <Setter Target="BannerBorder.Background" Value="{ThemeResource SystemFillColorCriticalBackgroundBrush}" />
+                        <Setter Target="BannerBorder.BorderBrush" Value="{ThemeResource SystemFillColorCriticalBrush}" />
+                    </VisualState.Setters>
+                </VisualState>
+            </VisualStateGroup>
+        </VisualStateManager.VisualStateGroups>
+
+        <Grid x:Name="BannerGrid" ColumnSpacing="10" RowSpacing="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <!-- Spunta (Completed), non la chiave di prima: "firma a posto". -->
+            <FontIcon x:Name="OkIcon"
+                      Grid.Column="0"
+                      Glyph="&#xE930;"
+                      FontSize="20"
+                      AutomationProperties.Name="Firma corretta"
+                      VerticalAlignment="Top"
+                      Margin="0,2,0,0"
+                      Foreground="{ThemeResource SystemFillColorSuccessBrush}" />
+            <!-- "i": un'informazione, niente da fare. Non il triangolo ocra, che
+                 sembrava un allarme anche quando non lo era. -->
+            <FontIcon x:Name="InfoIcon"
+                      Grid.Column="0"
+                      Glyph="&#xE946;"
+                      FontSize="20"
+                      AutomationProperties.Name="Informazione"
+                      Visibility="Collapsed"
+                      VerticalAlignment="Top"
+                      Margin="0,2,0,0"
+                      Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+            <FontIcon x:Name="ErrorIcon"
+                      Grid.Column="0"
+                      Glyph="&#xEA39;"
+                      FontSize="20"
+                      AutomationProperties.Name="Attenzione"
+                      Visibility="Collapsed"
+                      VerticalAlignment="Top"
+                      Margin="0,2,0,0"
+                      Foreground="{ThemeResource SystemFillColorCriticalBrush}" />
+
+            <TextBlock x:Name="SentenceText"
+                       Grid.Row="0"
+                       Grid.Column="1"
+                       VerticalAlignment="Center"
+                       TextWrapping="Wrap" />
+
+            <!-- Sempre visibile: dice che serve per leggere, non è una verifica
+                 legale. Colore e misura del testo normale: in grigio e più piccola
+                 non la leggeva nessuno. -->
+            <TextBlock x:Name="DisclaimerText"
+                       Grid.Row="1"
+                       Grid.Column="1"
+                       Grid.ColumnSpan="2"
+                       VerticalAlignment="Center"
+                       TextWrapping="Wrap"
+                       Foreground="{ThemeResource TextFillColorPrimaryBrush}" />
+
+            <Button x:Name="DetailsButton"
+                    Grid.Row="0"
+                    Grid.Column="2"
+                    Content="Dettagli della firma"
+                    MinHeight="44"
+                    Padding="12,6"
+                    VerticalAlignment="Center"
+                    AutomationProperties.Name="Dettagli della firma"
+                    Click="Details_Click" />
+        </Grid>
+    </Border>
+</UserControl>

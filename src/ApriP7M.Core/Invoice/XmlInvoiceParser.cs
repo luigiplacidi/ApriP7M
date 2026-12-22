@@ -14,6 +14,10 @@ public static class XmlInvoiceParser
 {
     private const string Stage = "Invoice.XmlInvoiceParser";
 
+    /// <summary>Messaggio per una fattura semplificata (FSM10), che non sappiamo ancora mostrare.</summary>
+    public const string SimplifiedInvoiceMessage =
+        "Questa è una fattura elettronica semplificata: Apri P7M per ora non la sa mostrare. Il file resta valido così com'è.";
+
     public static InvoiceModel Parse(byte[] xmlBytes)
     {
         if (xmlBytes is null || xmlBytes.Length == 0)
@@ -43,6 +47,16 @@ public static class XmlInvoiceParser
         }
 
         var root = doc.Root;
+
+        // La fattura semplificata (tracciato FSM10, tipi TD07/TD08/TD09) ha
+        // un'altra struttura e per ora non la sappiamo mostrare. È comunque una
+        // fattura elettronica valida: dire "non sembra una fattura" sarebbe falso.
+        if (root is not null
+            && root.Name.LocalName.Equals("FatturaElettronicaSemplificata", StringComparison.OrdinalIgnoreCase))
+        {
+            throw new ApriP7MException(ErrorCode.InvoiceSimplifiedUnsupported, SimplifiedInvoiceMessage, Stage);
+        }
+
         if (root is null || !root.Name.LocalName.Equals("FatturaElettronica", StringComparison.OrdinalIgnoreCase))
         {
             throw new ApriP7MException(ErrorCode.InvoiceParseFailed,
@@ -141,6 +155,61 @@ public static class XmlInvoiceParser
             doc.Date = Val(generale, "Data");
             doc.Currency = Val(generale, "Divisa");
             doc.TotalAmount = Val(generale, "ImportoTotaleDocumento");
+
+            // Dalla versione 1.2.2 della FatturaPA le ritenute possono essere più d'una.
+            foreach (var ritenuta in Els(generale, "DatiRitenuta"))
+            {
+                doc.Withholdings.Add(new Withholding
+                {
+                    Type = Val(ritenuta, "TipoRitenuta"),
+                    Amount = Val(ritenuta, "ImportoRitenuta"),
+                    Rate = Val(ritenuta, "AliquotaRitenuta"),
+                    PaymentReason = Val(ritenuta, "CausalePagamento")
+                });
+            }
+
+            foreach (var cassa in Els(generale, "DatiCassaPrevidenziale"))
+            {
+                doc.PensionFunds.Add(new PensionFund
+                {
+                    Type = Val(cassa, "TipoCassa"),
+                    Rate = Val(cassa, "AlCassa"),
+                    Amount = Val(cassa, "ImportoContributoCassa")
+                });
+            }
+
+            var bollo = El(generale, "DatiBollo");
+            if (bollo is not null)
+            {
+                doc.StampDutyAmount = Val(bollo, "ImportoBollo");
+                if (doc.StampDutyAmount.Length == 0 && Val(bollo, "BolloVirtuale") is { Length: > 0 })
+                {
+                    doc.StampDutyAmount = "sì";
+                }
+            }
+
+            doc.Reasons.AddRange(Els(generale, "Causale")
+                .Select(c => c.Value.Trim())
+                .Where(c => c.Length > 0));
+        }
+
+        foreach (var pagamento in Els(body, "DatiPagamento"))
+        {
+            var terms = new PaymentTerms { Conditions = Val(pagamento, "CondizioniPagamento") };
+            foreach (var dettaglio in Els(pagamento, "DettaglioPagamento"))
+            {
+                terms.Details.Add(new PaymentDetail
+                {
+                    Method = Val(dettaglio, "ModalitaPagamento"),
+                    DueDate = Val(dettaglio, "DataScadenzaPagamento"),
+                    Amount = Val(dettaglio, "ImportoPagamento"),
+                    Iban = Val(dettaglio, "IBAN"),
+                    Bank = Val(dettaglio, "IstitutoFinanziario"),
+                    Beneficiary = Val(dettaglio, "Beneficiario")
+                });
+            }
+
+            doc.Payments.Add(terms);
         }
 
         var beniServizi = El(body, "DatiBeniServizi");
@@ -165,7 +234,9 @@ public static class XmlInvoiceParser
                 {
                     VatRate = Val(riepilogo, "AliquotaIVA"),
                     TaxableAmount = Val(riepilogo, "ImponibileImporto"),
-                    Tax = Val(riepilogo, "Imposta")
+                    Tax = Val(riepilogo, "Imposta"),
+                    Nature = Val(riepilogo, "Natura"),
+                    Chargeability = Val(riepilogo, "EsigibilitaIVA")
                 });
             }
         }

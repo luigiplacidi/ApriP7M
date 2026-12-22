@@ -10,6 +10,11 @@
     <PackageReference Include="QuestPDF" Version="2026.6.0" />
   </ItemGroup>
 
+  <!-- I test vedono anche le funzioni interne (nomi dei file, chiavi dei documenti). -->
+  <ItemGroup>
+    <InternalsVisibleTo Include="ApriP7M.Core.Tests" />
+  </ItemGroup>
+
   <ItemGroup>
     <None Update="Invoice\Resources\fattura-ordinaria.xsl">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>

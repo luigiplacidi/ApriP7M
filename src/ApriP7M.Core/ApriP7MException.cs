@@ -19,9 +19,18 @@ public enum ErrorCode
     CmsHasNoContent = 201,
     CmsContentUnreadable = 202,
 
+    /// <summary>File con marca temporale (.tsd, .m7m) illeggibile o danneggiato.</summary>
+    TimestampedFileUnreadable = 203,
+
     // Fattura XML
     InvoiceParseFailed = 300,
     InvoiceUnsupportedVersion = 301,
+
+    /// <summary>
+    /// Fattura elettronica semplificata (FSM10): valida, ma per ora non si sa
+    /// mostrare. Non è un file rovinato e non va detto come tale.
+    /// </summary>
+    InvoiceSimplifiedUnsupported = 302,
 
     // ZIP
     ZipCorrupted = 400,

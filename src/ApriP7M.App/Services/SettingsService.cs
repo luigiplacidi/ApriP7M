@@ -17,7 +17,19 @@ public sealed class SettingsService
         var folder = Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
             "Apri P7M");
-        Directory.CreateDirectory(folder);
+
+        try
+        {
+            Directory.CreateDirectory(folder);
+        }
+        catch
+        {
+            // Cartella non creabile (permessi, profilo roaming non disponibile...):
+            // si parte comunque con le impostazioni di default, come per un file
+            // illeggibile. Load() non troverà il file e Save() fallirà in
+            // silenzio più avanti, senza bloccare l'avvio.
+        }
+
         _settingsPath = Path.Combine(folder, "settings.json");
     }
 
@@ -39,9 +51,32 @@ public sealed class SettingsService
         }
     }
 
+    // Le impostazioni si salvano da più punti dell'interfaccia: un lock evita
+    // due scritture intrecciate sullo stesso file temporaneo.
+    private readonly object _saveLock = new();
+
+    /// <summary>
+    /// Salva in modo atomico: prima su un file temporaneo, poi lo si sostituisce
+    /// all'originale. Se l'app si chiude a metà, resta il file vecchio intero
+    /// invece di uno troncato che al riavvio farebbe perdere tutte le scelte.
+    /// Un errore di scrittura (disco pieno, file bloccato) non fa cadere l'app.
+    /// </summary>
     public void Save(AppSettings settings)
     {
-        var json = JsonSerializer.Serialize(settings, JsonOptions);
-        File.WriteAllText(_settingsPath, json);
+        try
+        {
+            var json = JsonSerializer.Serialize(settings, JsonOptions);
+            var temp = _settingsPath + ".tmp";
+
+            lock (_saveLock)
+            {
+                File.WriteAllText(temp, json);
+                File.Move(temp, _settingsPath, overwrite: true);
+            }
+        }
+        catch
+        {
+            // Le impostazioni restano in memoria e si riproverà al prossimo salvataggio.
+        }
     }
 }

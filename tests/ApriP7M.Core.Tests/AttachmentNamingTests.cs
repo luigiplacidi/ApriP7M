@@ -58,4 +58,36 @@ public class AttachmentNamingTests
         var att = new EmbeddedAttachment { FileName = "nota", Format = "documento allegato" };
         Assert.Equal("nota", AttachmentNaming.SafeFileName(att));
     }
+
+    [Fact]
+    public void RemovesBidiOverrideThatDisguisesExtension()
+    {
+        // "fattura" + U+202E + "fdp.exe" a video sembra "fatturaexe.pdf": è un programma.
+        var att = new EmbeddedAttachment { FileName = "fattura" + (char)0x202E + "fdp.exe", Format = "PDF" };
+        var name = AttachmentNaming.SafeFileName(att);
+
+        Assert.Equal("fatturafdp.exe", name);
+        Assert.True(AttachmentNaming.IsPotentiallyDangerous(name));
+    }
+
+    [Theory]
+    [InlineData("CON.pdf", "_CON.pdf")]
+    [InlineData("nul", "_nul")]
+    [InlineData("com1.xml", "_com1.xml")]
+    [InlineData("console.pdf", "console.pdf")]
+    public void EscapesWindowsReservedNames(string raw, string expected)
+        => Assert.Equal(expected, AttachmentNaming.SanitizeFileName(raw));
+
+    [Theory]
+    [InlineData("programma.exe", true)]
+    [InlineData("script.JS", true)]
+    [InlineData("collegamento.lnk", true)]
+    [InlineData("foglio.xlsm", true)]
+    [InlineData("trucco.exe.", true)]
+    [InlineData("fattura.pdf", false)]
+    [InlineData("tabella.xlsx", false)]
+    [InlineData("senza-estensione", false)]
+    [InlineData(null, false)]
+    public void RecognizesExecutableTypes(string? name, bool dangerous)
+        => Assert.Equal(dangerous, AttachmentNaming.IsPotentiallyDangerous(name));
 }

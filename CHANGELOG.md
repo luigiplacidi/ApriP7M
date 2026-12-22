@@ -3,6 +3,39 @@
 Le novità di ogni versione di Apri P7M. Le release complete, con installer e
 pacchetti, sono nella [pagina release](https://github.com/luigiplacidi/ApriP7M/releases).
 
+## 2.0.0 — 22 dicembre 2026
+
+Tutto gratis, senza limiti, e sempre sul tuo PC.
+
+- **Chi ha firmato:** nell'anteprima una frase semplice dice chi ha firmato e
+  se il documento è rimasto com'era dopo la firma. "Dettagli della firma"
+  mostra date, certificato e marca temporale, letti dal file e senza
+  connessione. Non è una verifica con valore legale
+- **File .tsd e .m7m** (con marca temporale) e **.p7m in base64** si aprono
+  come gli altri, e si vede la data della marca
+- **Converti tanti documenti:** una cartella o lo ZIP delle fatture
+  dell'Agenzia delle Entrate diventano PDF in una volta, senza limiti sul
+  numero, accanto agli originali o in una cartella a scelta. Se qualche file
+  non si converte, gli altri sono pronti lo stesso e l'esito dice cosa fare
+- Nomi dei PDF chiari, anche con firmatario e data; note di credito con `NC_`
+- **Elenco fatture per Excel** in `.xlsx` (o CSV) con date, importi,
+  fornitore e cliente; **"Salva il rapporto"** in PDF o CSV, con un testo in
+  alto e il logo dello studio
+- Si salvano così come sono anche Word, Excel, immagini, disegni CAD e
+  archivi .7z o .rar contenuti nei file firmati
+- **Tasto destro "Converti in PDF con Apri P7M"** su file, .zip e cartelle.
+  Nella versione Microsoft Store è subito nel menu di Windows 11, con
+  l'icona, anche con centinaia di file insieme; con l'installer è sotto
+  "Mostra altre opzioni"
+- ZIP con più documenti: si passa dall'uno all'altro con "Precedente" e
+  "Successivo"
+- Colori più chiari: verde quando è andato bene, grigio per le informazioni,
+  ocra solo quando c'è da guardare, rosso per i problemi seri
+- Internet: l'app si collega da sola solo per controllare gli aggiornamenti,
+  e si può spegnere in Impostazioni. I documenti non vengono mai inviati
+- Dopo una chiusura improvvisa l'app mostra la nota tecnica per intero e la
+  manda solo se lo decidi tu
+
 ## 1.0.12 — 15 settembre 2026
 
 - Nuovo pulsante **"Salva allegati"** nell'anteprima: quando una fattura (o un

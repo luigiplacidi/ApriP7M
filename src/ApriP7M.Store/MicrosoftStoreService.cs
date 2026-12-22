@@ -18,7 +18,54 @@ public sealed class MicrosoftStoreService : IStoreService
     // Lazy: StoreContext.GetDefault() può lanciare se l'app non è installata
     // dal pacchetto Store (installer standalone). Non deve rompere il costruttore.
     private StoreContext? _context;
-    private StoreContext Context => _context ??= StoreContext.GetDefault();
+    private StoreContext Context
+    {
+        get
+        {
+            if (_context is null)
+            {
+                _context = StoreContext.GetDefault();
+
+                // Ogni istanza del servizio aggancia da sé la finestra principale:
+                // senza, in WinUI 3 i dialoghi dello Store non compaiono e lo Store
+                // risponde con un errore.
+                if (OwnerWindow != IntPtr.Zero)
+                {
+                    SetOwnerWindow(OwnerWindow);
+                }
+            }
+
+            return _context;
+        }
+    }
+
+    /// <summary>
+    /// Handle della finestra principale, impostato una volta all'avvio: ogni
+    /// istanza creata dopo lo usa per agganciare i dialoghi dello Store.
+    /// </summary>
+    public static IntPtr OwnerWindow { get; set; }
+
+    /// <summary>
+    /// Facoltativo ma consigliato: in WinUI 3 desktop i dialoghi dello
+    /// Store sono modali e vanno agganciati all'hwnd della finestra principale, altrimenti
+    /// possono non comparire. Da chiamare una volta all'avvio con l'handle della finestra.
+    /// Se l'aggancio non è possibile non viene lanciata alcuna eccezione.
+    /// </summary>
+    public void SetOwnerWindow(IntPtr hwnd)
+    {
+        try
+        {
+            if (hwnd != IntPtr.Zero)
+            {
+                WinRT.Interop.InitializeWithWindow.Initialize(Context, hwnd);
+            }
+        }
+        catch (Exception)
+        {
+            // Fuori dal pacchetto Store (o senza finestra valida) si ignora:
+            // le chiamate allo Store falliranno in modo gestito invece di far cadere l'app.
+        }
+    }
 #endif
 
     public async Task<UpdateCheckResult> CheckForUpdatesAsync(CancellationToken ct = default)
@@ -65,12 +112,37 @@ public sealed class MicrosoftStoreService : IStoreService
         await Task.CompletedTask;
 #endif
     }
+
+    public async Task RequestRateAndReviewAsync()
+    {
+#if WINDOWS
+        try
+        {
+            // Dialogo nativo "vota e recensisci": a differenza del deep link di
+            // RequestReviewAsync, richiede davvero l'hwnd della finestra
+            // principale (agganciato sopra, in Context) e solo nel pacchetto
+            // Store. Chi chiama decide quando (una volta sola) tramite SupportPrompts.
+            await Context.RequestRateAndReviewAppAsync();
+        }
+        catch (Exception)
+        {
+            // Fuori dal pacchetto Store, o senza finestra agganciata: non deve
+            // mai bloccare né far cadere l'app.
+        }
+#else
+        await Task.CompletedTask;
+#endif
+    }
 }
 
-/// <summary>Implementazione fittizia per sviluppo e test fuori dallo Store.</summary>
+/// <summary>
+/// Implementazione fittizia per sviluppo e test fuori dallo Store.
+/// </summary>
 public sealed class FakeStoreService : IStoreService
 {
     private readonly bool _updateAvailable;
+
+    /// <param name="updateAvailable">Simula un aggiornamento disponibile.</param>
     public FakeStoreService(bool updateAvailable = false) => _updateAvailable = updateAvailable;
 
     public Task<UpdateCheckResult> CheckForUpdatesAsync(CancellationToken ct = default)
@@ -78,4 +150,5 @@ public sealed class FakeStoreService : IStoreService
 
     public Task OpenStorePageForUpdateAsync() => Task.CompletedTask;
     public Task RequestReviewAsync() => Task.CompletedTask;
+    public Task RequestRateAndReviewAsync() => Task.CompletedTask;
 }

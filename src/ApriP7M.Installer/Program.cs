@@ -10,7 +10,7 @@ const string PayloadResourceName = "ApriP7M-payload.zip";
 const string AppExeName = "ApriP7M.App.exe";
 const string AppDisplayName = "Apri P7M";
 const string AppPublisher = "Luigi Placidi";
-const string AppVersion = "1.0.12";
+const string AppVersion = "2.0.0";
 const string UninstallerExeName = "ApriP7M.Uninstall.exe";
 const string UninstallerDirectoryName = "Apri P7M Uninstaller";
 const string UninstallKeyPath = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\LuigiPlacidi.ApriP7M";
@@ -115,6 +115,10 @@ static void Install(InstallOptions options)
 
         CreateShortcuts(appExe, options.CreateDesktopShortcut);
         RegisterFileAssociations(appExe, options.FileAssociations);
+        // Anche in aggiornamento: prima via le voci vecchie (potrebbero puntare a
+        // un'altra cartella), poi quelle nuove.
+        UnregisterContextVerbs();
+        RegisterContextVerbs(appExe);
         var uninstallerPath = InstallUninstaller(programsRoot);
         RegisterUninstallEntry(installRoot, uninstallerPath);
 
@@ -152,6 +156,7 @@ static void Uninstall(bool quiet)
     StopAppProcesses(installRoot, legacyInstallRoot);
     DeleteShortcuts();
     UnregisterFileAssociations(AssociationDefinition.All);
+    UnregisterContextVerbs();
     Registry.CurrentUser.DeleteSubKeyTree(UninstallKeyPath, throwOnMissingSubKey: false);
 
     if (Directory.Exists(legacyInstallRoot) &&
@@ -410,6 +415,51 @@ static void UnregisterAssociation(AssociationDefinition association)
     Registry.CurrentUser.DeleteSubKeyTree(@"Software\Classes\" + association.ProgId, throwOnMissingSubKey: false);
 }
 
+// Voce "Converti in PDF con Apri P7M" nel tasto destro (file .p7m, .xml,
+// .zip, .tsd, .m7m e cartelle). Le chiavi le decide ContextVerbPlan; qui solo
+// la scrittura. Non tocca le associazioni predefinite: la voce compare anche
+// se i file si aprono con un altro programma.
+static void RegisterContextVerbs(string appExe)
+{
+    foreach (var plannedKey in ApriP7M.Core.Launch.ContextVerbPlan.BuildRegistration(appExe))
+    {
+        using var key = Registry.CurrentUser.CreateSubKey(plannedKey.Path)
+            ?? throw new InvalidOperationException("Impossibile aggiungere la voce al tasto destro.");
+        foreach (var value in plannedKey.Values)
+        {
+            key.SetValue(value.Name, value.Data);
+        }
+    }
+
+    NotifyShellAssociationChanged();
+}
+
+static void UnregisterContextVerbs()
+{
+    foreach (var path in ApriP7M.Core.Launch.ContextVerbPlan.VerbKeyPaths())
+    {
+        Registry.CurrentUser.DeleteSubKeyTree(path, throwOnMissingSubKey: false);
+    }
+
+    // Le chiavi genitrici create per la voce si tolgono solo se rimaste vuote:
+    // se un altro programma ci ha messo le sue voci, restano.
+    foreach (var path in ApriP7M.Core.Launch.ContextVerbPlan.ParentKeysToPruneIfEmpty())
+    {
+        bool isEmpty;
+        using (var key = Registry.CurrentUser.OpenSubKey(path))
+        {
+            isEmpty = key is not null && key.SubKeyCount == 0 && key.ValueCount == 0;
+        }
+
+        if (isEmpty)
+        {
+            Registry.CurrentUser.DeleteSubKey(path, throwOnMissingSubKey: false);
+        }
+    }
+
+    NotifyShellAssociationChanged();
+}
+
 static string InstallUninstaller(string programsRoot)
 {
     var currentExe = Environment.ProcessPath;
@@ -621,7 +671,7 @@ sealed class UninstallWizard : Form
         _content.Controls.Clear();
         _content.Controls.Add(Stack(
             Title("Disinstallazione in corso"),
-            Body("Sto rimuovendo Apri P7M e ripulendo i collegamenti di Windows."),
+            Body("Rimozione di Apri P7M e pulizia dei collegamenti di Windows in corso."),
             new ProgressBar
             {
                 Style = ProgressBarStyle.Marquee,
@@ -669,7 +719,7 @@ sealed class UninstallWizard : Form
         _cancelButton.Visible = true;
 
         _content.Controls.Add(Stack(
-            Title("Non sono riuscito a completare la disinstallazione"),
+            Title("Non è stato possibile completare la disinstallazione"),
             Body(message + "\r\n\r\nChiudi Apri P7M se è ancora aperto e riprova.")
         ));
     }
@@ -817,7 +867,7 @@ sealed class InstallerWizard : Form
         var body = BodyText(
             "Questa procedura installerà Apri P7M sul PC.\r\n\r\n" +
             "Apri P7M apre file P7M, XML e fatture elettroniche senza caricare documenti online.\r\n\r\n" +
-            "Durante l'installazione puoi scegliere la cartella, creare il collegamento sul desktop e decidere se associare .p7m e .xml.");
+            "Durante l'installazione puoi scegliere la cartella, creare il collegamento sul desktop e decidere se associare .p7m (con .tsd e .m7m) e .xml.");
 
         return Stack(_title, body);
     }
@@ -884,8 +934,10 @@ sealed class InstallerWizard : Form
     {
         _title.Text = "Opzioni";
         var desktop = Check("Crea collegamento sul desktop", Options.CreateDesktopShortcut, value => Options.CreateDesktopShortcut = value);
-        var p7m = Check("Apri sempre i file .p7m con Apri P7M", Options.FileAssociations.Contains(".p7m"), value => SetAssociation(".p7m", value));
-        var xml = Check("Apri sempre i file .xml con Apri P7M", Options.FileAssociations.Contains(".xml"), value => SetAssociation(".xml", value));
+        // I file con marca temporale (.tsd, .m7m) contengono un .p7m: si scelgono insieme.
+        var p7m = Check("Apri sempre i file .p7m, .tsd e .m7m con Apri P7M", Options.FileAssociations.Contains(".p7m"),
+            value => SetAssociation(InstallOptions.SignedFileExtensions, value));
+        var xml = Check("Apri sempre i file .xml con Apri P7M", Options.FileAssociations.Contains(".xml"), value => SetAssociation([".xml"], value));
         var launch = Check("Avvia Apri P7M al termine dell'installazione", Options.LaunchAfterInstall, value => Options.LaunchAfterInstall = value);
 
         var help = new Label
@@ -919,6 +971,7 @@ sealed class InstallerWizard : Form
                    "Cartella di installazione:\r\n" + Options.InstallRoot + "\r\n\r\n" +
                    "Collegamento sul desktop: " + (Options.CreateDesktopShortcut ? "Sì" : "No") + "\r\n" +
                    "Estensioni associate: " + associations + "\r\n" +
+                   "Tasto destro: voce \"" + ApriP7M.Core.Launch.ContextVerbPlan.MenuText + "\" su file .p7m, .tsd, .m7m, .xml, .zip e sulle cartelle (su Windows 11 sotto \"Mostra altre opzioni\")\r\n" +
                    "Avvio dopo installazione: " + (Options.LaunchAfterInstall ? "Sì" : "No") + "\r\n\r\n" +
                    "Clicca Installa per continuare."
         };
@@ -952,15 +1005,18 @@ sealed class InstallerWizard : Form
         return checkbox;
     }
 
-    private void SetAssociation(string extension, bool enabled)
+    private void SetAssociation(IEnumerable<string> extensions, bool enabled)
     {
-        if (enabled)
+        foreach (var extension in extensions)
         {
-            Options.FileAssociations.Add(extension);
-        }
-        else
-        {
-            Options.FileAssociations.Remove(extension);
+            if (enabled)
+            {
+                Options.FileAssociations.Add(extension);
+            }
+            else
+            {
+                Options.FileAssociations.Remove(extension);
+            }
         }
     }
 
@@ -993,6 +1049,9 @@ sealed class InstallOptions
     public bool Quiet { get; set; }
     public HashSet<string> FileAssociations { get; } = new(StringComparer.OrdinalIgnoreCase);
 
+    /// <summary>File firmati: il .p7m e i file con marca temporale che lo contengono.</summary>
+    public static readonly string[] SignedFileExtensions = [".p7m", ".tsd", ".m7m"];
+
     public static InstallOptions CreateDefault()
     {
         var localAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
@@ -1000,7 +1059,7 @@ sealed class InstallOptions
         {
             InstallRoot = Path.Combine(localAppData, "Programs", "Apri P7M")
         };
-        options.FileAssociations.Add(".p7m");
+        options.FileAssociations.UnionWith(SignedFileExtensions);
         options.FileAssociations.Add(".xml");
         return options;
     }
@@ -1011,6 +1070,8 @@ sealed record AssociationDefinition(string Extension, string ProgId, string Disp
     public static readonly AssociationDefinition[] All =
     [
         new(".p7m", "ApriP7M.p7m", "File firmato P7M"),
+        new(".tsd", "ApriP7M.tsd", "File con marca temporale TSD"),
+        new(".m7m", "ApriP7M.m7m", "File con marca temporale M7M"),
         new(".xml", "ApriP7M.xml", "Documento XML"),
         new(".zip", "ApriP7M.zip", "Archivio ZIP")
     ];

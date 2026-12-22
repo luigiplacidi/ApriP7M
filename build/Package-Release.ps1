@@ -1,6 +1,7 @@
 $ErrorActionPreference = 'Stop'
 
 $repoRoot = Split-Path -Parent $PSScriptRoot
+
 $publishDir = Join-Path $repoRoot 'artifacts\ApriP7M-win-x64'
 $payloadZip = Join-Path $repoRoot 'artifacts\ApriP7M-payload.zip'
 $installerDir = Join-Path $repoRoot 'artifacts\installer-publish'

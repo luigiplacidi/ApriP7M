@@ -8,46 +8,24 @@
             BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
             BorderThickness="1"
             CornerRadius="8"
-            Padding="18">
-        <Grid ColumnSpacing="18">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="Auto" />
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="Auto" />
-            </Grid.ColumnDefinitions>
-
-            <Border Grid.Column="0"
-                    Width="48"
-                    Height="48"
-                    CornerRadius="8"
-                    Background="{ThemeResource AccentFillColorDefaultBrush}">
-                <FontIcon Glyph="&#xEB51;"
-                          FontSize="24"
-                          Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}" />
-            </Border>
-
-            <StackPanel Grid.Column="1" Spacing="4" VerticalAlignment="Center">
+            Padding="24">
+        <!-- Solo un rimando breve: la pagina "Sostieni Apri P7M" (nel menu)
+             racconta il resto (perché è gratis, a cosa servono le donazioni,
+             i pulsanti per offrire un caffè o lasciare una recensione). Qui,
+             tra i Crediti e i Contatti, basta la frase e un pulsante. -->
+        <StackPanel x:Name="SupportCardGrid" Orientation="Horizontal" Spacing="18">
+            <StackPanel Spacing="4" VerticalAlignment="Center">
                 <TextBlock Text="Ti è stato utile?"
-                           Style="{StaticResource BodyStrongTextBlockStyle}" />
-                <TextBlock Text="Apri P7M è gratuito e nasce da ore rubate al tempo libero. Un caffè o una recensione aiutano il progetto a restare vivo, senza sbloccare funzioni aggiuntive."
+                           Style="{StaticResource CardHeadingStyle}"
+                           AutomationProperties.HeadingLevel="Level2" />
+                <TextBlock Text="Apri P7M è gratuito e senza pubblicità. Se ti è utile, puoi sostenerlo."
                            TextWrapping="Wrap"
                            Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
             </StackPanel>
-
-            <StackPanel Grid.Column="2"
-                        Orientation="Horizontal"
-                        Spacing="8"
-                        VerticalAlignment="Center">
-                <Button Content="PayPal"
-                        Style="{StaticResource AccentButtonStyle}"
-                        Click="Donate_Click" />
-                <Button x:Name="SatispayButton"
-                        Content="Satispay"
-                        Visibility="Collapsed"
-                        Click="Satispay_Click" />
-                <Button Content="Recensione"
-                        Click="Review_Click" />
-            </StackPanel>
-        </Grid>
+            <Button x:Name="SupportLinkButton"
+                    Content="Sostieni Apri P7M"
+                    VerticalAlignment="Center"
+                    Click="GoToSupportPage_Click" />
+        </StackPanel>
     </Border>
 </UserControl>

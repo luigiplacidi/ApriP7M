@@ -29,7 +29,17 @@ public static class ZipExtractor
     }
 
     public static IReadOnlyList<ZipEntryResult> Extract(Stream zipStream)
+        => Extract(zipStream, new ZipBudget());
+
+    /// <summary>
+    /// Come <see cref="Extract(Stream)"/>, ma consuma un budget condiviso: gli
+    /// ZIP dentro altri ZIP decomprimono tutti dallo stesso totale, così un
+    /// archivio annidato non può moltiplicare i 500 MB a ogni livello.
+    /// </summary>
+    public static IReadOnlyList<ZipEntryResult> Extract(Stream zipStream, ZipBudget budget)
     {
+        ArgumentNullException.ThrowIfNull(budget);
+
         ZipArchive archive;
         try
         {
@@ -42,8 +52,6 @@ public static class ZipExtractor
         }
 
         var results = new List<ZipEntryResult>();
-        long total = 0;
-        var count = 0;
 
         using (archive)
         {
@@ -55,7 +63,7 @@ public static class ZipExtractor
                     continue;
                 }
 
-                if (++count > MaxEntries)
+                if (++budget.Entries > MaxEntries)
                 {
                     throw new ApriP7MException(ErrorCode.ZipCorrupted,
                         "L'archivio contiene troppi file: per sicurezza non viene aperto.", Stage);
@@ -70,11 +78,12 @@ public static class ZipExtractor
                         "L'archivio contiene un percorso non sicuro ed è stato bloccato.", Stage);
                 }
 
-                byte[] content = ReadEntry(entry, ref total);
+                byte[] content = ReadEntry(entry, budget);
                 var kind = FileTypeDetector.Detect(content, safeName);
 
                 // Ci interessano solo i tipi gestibili da Apri P7M.
-                if (kind is FileKind.P7m or FileKind.Pdf or FileKind.InvoiceXml or FileKind.Xml or FileKind.Zip)
+                if (kind is FileKind.P7m or FileKind.Pdf or FileKind.InvoiceXml or FileKind.Xml or FileKind.Zip
+                    or FileKind.Tsd or FileKind.M7m)
                 {
                     results.Add(new ZipEntryResult
                     {
@@ -95,20 +104,37 @@ public static class ZipExtractor
         return results;
     }
 
-    private static byte[] ReadEntry(ZipArchiveEntry entry, ref long total)
+    private static byte[] ReadEntry(ZipArchiveEntry entry, ZipBudget budget)
     {
-        total += entry.Length;
-        if (total > MaxTotalUncompressedBytes)
+        // Controllo rapido sulla dimensione dichiarata...
+        if (budget.Bytes + entry.Length > MaxTotalUncompressedBytes)
         {
-            throw new ApriP7MException(ErrorCode.ZipCorrupted,
-                "L'archivio è troppo grande una volta decompresso: per sicurezza non viene aperto.", Stage);
+            throw TooLarge();
         }
 
+        // ...ma l'intestazione può mentire: si conta quello che esce davvero
+        // dalla decompressione e ci si ferma appena si sfora.
         using var entryStream = entry.Open();
         using var ms = new MemoryStream();
-        entryStream.CopyTo(ms);
+        var buffer = new byte[81920];
+        int read;
+        while ((read = entryStream.Read(buffer, 0, buffer.Length)) > 0)
+        {
+            budget.Bytes += read;
+            if (budget.Bytes > MaxTotalUncompressedBytes)
+            {
+                throw TooLarge();
+            }
+
+            ms.Write(buffer, 0, read);
+        }
+
         return ms.ToArray();
     }
+
+    private static ApriP7MException TooLarge()
+        => new(ErrorCode.ZipCorrupted,
+            "L'archivio è troppo grande una volta decompresso: per sicurezza non viene aperto.", Stage);
 
     private static bool ContainsTraversal(string fullName)
     {
@@ -117,4 +143,14 @@ public static class ZipExtractor
             || normalized.StartsWith('/')
             || (normalized.Length > 1 && normalized[1] == ':'); // C:\ ...
     }
+}
+
+/// <summary>
+/// Quanto è già stato decompresso in una stessa apertura: condiviso fra lo ZIP
+/// esterno e quelli annidati, contro gli archivi costruiti per esaurire la memoria.
+/// </summary>
+public sealed class ZipBudget
+{
+    public long Bytes { get; internal set; }
+    public int Entries { get; internal set; }
 }

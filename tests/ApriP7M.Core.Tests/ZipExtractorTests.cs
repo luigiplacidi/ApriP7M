@@ -64,4 +64,36 @@ public class ZipExtractorTests
         var ex = Assert.Throws<ApriP7MException>(() => ZipExtractor.Extract(zip));
         Assert.Equal(ErrorCode.ZipEmpty, ex.Code);
     }
+
+    [Fact]
+    public void Open_ZipNestedTooDeep_ThrowsInsteadOfCrashing()
+    {
+        // Catena di ZIP uno dentro l'altro, più lunga del limite: prima era una
+        // ricorsione senza freni (e con uno ZIP che contiene sé stesso, un crash).
+        var inner = "<?xml version=\"1.0\"?><FatturaElettronica/>"u8.ToArray();
+        var name = "fattura.xml";
+        for (var i = 0; i < 20; i++)
+        {
+            using var zip = BuildZip(a => AddEntry(a, name, inner));
+            inner = zip.ToArray();
+            name = $"livello{i}.zip";
+        }
+
+        var ex = Assert.Throws<ApriP7MException>(() => new DocumentService().Open(inner, "catena.zip"));
+        Assert.Equal(ErrorCode.ZipCorrupted, ex.Code);
+    }
+
+    [Fact]
+    public void Extract_SharedBudget_CountsEntriesAcrossCalls()
+    {
+        var budget = new ZipBudget();
+        using var first = BuildZip(a => AddEntry(a, "a.pdf", "%PDF-1.4"u8.ToArray()));
+        using var second = BuildZip(a => AddEntry(a, "b.pdf", "%PDF-1.4"u8.ToArray()));
+
+        ZipExtractor.Extract(first, budget);
+        ZipExtractor.Extract(second, budget);
+
+        Assert.Equal(2, budget.Entries);
+        Assert.Equal(16, budget.Bytes);
+    }
 }

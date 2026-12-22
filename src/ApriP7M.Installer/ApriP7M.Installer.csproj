@@ -15,6 +15,13 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <!-- Chiavi della voce "Converti in PDF con Apri P7M": il piano sta in Core
+       (con i test) ma è un file senza dipendenze, incluso così com'è per non
+       portare tutto Core dentro il setup. -->
+  <ItemGroup>
+    <Compile Include="..\ApriP7M.Core\Launch\ContextVerbPlan.cs" Link="ContextVerbPlan.cs" />
+  </ItemGroup>
+
   <ItemGroup Condition="Exists('..\..\artifacts\ApriP7M-payload.zip')">
     <EmbeddedResource Include="..\..\artifacts\ApriP7M-payload.zip" LogicalName="ApriP7M-payload.zip" />
   </ItemGroup>

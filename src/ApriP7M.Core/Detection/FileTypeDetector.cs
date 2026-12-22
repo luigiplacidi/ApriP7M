@@ -18,6 +18,11 @@ public static class FileTypeDetector
     private static readonly byte[] SignedDataOid =
         { 0x2A, 0x86, 0x48, 0x86, 0xF7, 0x0D, 0x01, 0x07, 0x02 };
 
+    // Corpo dell'OID id-ct-timestampedData (1.2.840.113549.1.9.16.1.31) di
+    // RFC 5544: il contenitore dei file .tsd (documento + marca temporale).
+    private static readonly byte[] TimeStampedDataOid =
+        { 0x2A, 0x86, 0x48, 0x86, 0xF7, 0x0D, 0x01, 0x09, 0x10, 0x01, 0x1F };
+
     /// <summary>
     /// Determina il <see cref="FileKind"/> da un percorso file.
     /// Legge solo un'intestazione limitata dal disco.
@@ -35,15 +40,60 @@ public static class FileTypeDetector
     /// (anche solo logico, es. una entry di uno ZIP).
     /// </summary>
     public static FileKind Detect(ReadOnlySpan<byte> header, string fileName)
+        => Detect(header, fileName, whole: null);
+
+    /// <summary>
+    /// Come <see cref="Detect(ReadOnlySpan{byte}, string)"/> per un contenuto
+    /// intero: per riconoscere i documenti da ufficio lo si legge senza copiarlo.
+    /// </summary>
+    public static FileKind Detect(byte[] content, string fileName)
+        => Detect(content, fileName, whole: content);
+
+    private static FileKind Detect(ReadOnlySpan<byte> header, string fileName, byte[]? whole)
     {
         var lower = fileName.ToLowerInvariant();
+
+        // Il tipo scritto nei byte vale più del nome: un .tsd contiene di
+        // solito un .p7m, quindi l'OID della firma compare anche nei suoi primi
+        // byte. Si guarda il PRIMO OID del ContentInfo, che distingue i due.
+        var contentType = ContentInfoType(header);
+        if (contentType.SequenceEqual(TimeStampedDataOid))
+        {
+            return FileKind.Tsd;
+        }
 
         // .p7m può essere .pdf.p7m, .xml.p7m o semplicemente .p7m. Riconosciamo
         // anche il contenitore CMS firmato dai byte, così i file firmati due
         // volte o rinominati vengono comunque srotolati fino al documento.
-        if (lower.EndsWith(".p7m") || LooksLikeCmsSignedData(header))
+        if (contentType.SequenceEqual(SignedDataOid)
+            || lower.EndsWith(".p7m") || LooksLikeCmsSignedData(header))
         {
             return FileKind.P7m;
+        }
+
+        if (lower.EndsWith(".tsd"))
+        {
+            return FileKind.Tsd;
+        }
+
+        // Solo dal nome: dentro un .p7m può esserci un messaggio MIME
+        // qualsiasi (un'email firmata, smime.p7m) che non è un .m7m.
+        if (lower.EndsWith(".m7m"))
+        {
+            return FileKind.M7m;
+        }
+
+        // Word, Excel, PowerPoint e i documenti di LibreOffice sono ZIP nei
+        // byte, ma sono documenti, non archivi di fatture: un "contratto.docx.p7m"
+        // aperto come archivio si sbriciolava nei suoi pezzi XML interni. Si
+        // riconoscono dal contenuto (anche "contratto.p7m" o "contratto.docx (1).p7m");
+        // il nome vale solo quando i byte sono uno ZIP ma non bastano a dirlo
+        // (intestazione parziale). Un PDF o un XML veri restano PDF e XML anche
+        // se si chiamano "contratto.docx": salvati come Word non si aprirebbero.
+        if (StartsWith(header, ZipMagic)
+            && (IsOfficeDocument(header, whole) || IsOfficeDocumentName(lower)))
+        {
+            return FileKind.Unknown;
         }
 
         if (StartsWith(header, ZipMagic) || lower.EndsWith(".zip"))
@@ -77,6 +127,8 @@ public static class FileTypeDetector
         FileKind.InvoiceXml => "XML_FATTURA",
         FileKind.Xml => "XML",
         FileKind.Zip => "ZIP",
+        FileKind.Tsd => "TSD",
+        FileKind.M7m => "M7M",
         _ => "SCONOSCIUTO"
     };
 
@@ -87,6 +139,31 @@ public static class FileTypeDetector
         var buffer = new byte[length];
         var read = stream.Read(buffer, 0, length);
         return read == length ? buffer : buffer[..read];
+    }
+
+    // Formati da ufficio che sono ZIP dentro (Office Open XML, OpenDocument).
+    private static readonly string[] OfficeExtensions =
+    [
+        ".docx", ".docm", ".dotx", ".dotm", ".xlsx", ".xlsm", ".xltx", ".xltm",
+        ".pptx", ".pptm", ".ppsx", ".ppsm", ".potx", ".odt", ".ods", ".odp", ".odg"
+    ];
+
+    private static bool IsOfficeDocument(ReadOnlySpan<byte> header, byte[]? whole)
+        => whole is not null
+            ? OfficeDocumentDetector.TryGetExtension(whole, out _)
+            : OfficeDocumentDetector.TryGetExtension(header, out _);
+
+    private static bool IsOfficeDocumentName(string lowerName)
+    {
+        foreach (var extension in OfficeExtensions)
+        {
+            if (lowerName.EndsWith(extension, StringComparison.Ordinal))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private static bool StartsWith(ReadOnlySpan<byte> data, ReadOnlySpan<byte> prefix)
@@ -109,6 +186,46 @@ public static class FileTypeDetector
         // una finestra ristretta per evitare falsi positivi su file grandi.
         var window = header.Length < 64 ? header : header[..64];
         return IndexOf(window, SignedDataOid) >= 0;
+    }
+
+    /// <summary>
+    /// Corpo del primo OID di un ContentInfo DER/BER (SEQUENCE { OID, ... }),
+    /// cioè il tipo del contenitore; vuoto se i byte non hanno quella forma.
+    /// </summary>
+    private static ReadOnlySpan<byte> ContentInfoType(ReadOnlySpan<byte> header)
+    {
+        if (header.Length < 4 || header[0] != 0x30)
+        {
+            return [];
+        }
+
+        // Lunghezza della SEQUENCE: forma breve, lunga (0x81..0x84) o
+        // indefinita (0x80, BER). Il valore non serve: conta dove finisce.
+        var at = 2;
+        var first = header[1];
+        if (first > 0x80)
+        {
+            var count = first & 0x7F;
+            if (count > 4)
+            {
+                return [];
+            }
+
+            at += count;
+        }
+
+        if (header.Length < at + 2 || header[at] != 0x06)
+        {
+            return [];
+        }
+
+        var oidLength = header[at + 1];
+        if (oidLength is 0 or > 0x7F || header.Length < at + 2 + oidLength)
+        {
+            return [];
+        }
+
+        return header.Slice(at + 2, oidLength);
     }
 
     private static int IndexOf(ReadOnlySpan<byte> haystack, ReadOnlySpan<byte> needle)

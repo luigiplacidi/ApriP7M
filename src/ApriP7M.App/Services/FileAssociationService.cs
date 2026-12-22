@@ -10,6 +10,14 @@ public static class FileAssociationService
     public static readonly FileAssociationOption P7m = new(".p7m", "ApriP7M.p7m", "File firmato P7M");
     public static readonly FileAssociationOption Xml = new(".xml", "ApriP7M.xml", "Documento XML");
     public static readonly FileAssociationOption Zip = new(".zip", "ApriP7M.zip", "Archivio ZIP");
+    public static readonly FileAssociationOption Tsd = new(".tsd", "ApriP7M.tsd", "File con marca temporale TSD");
+    public static readonly FileAssociationOption M7m = new(".m7m", "ApriP7M.m7m", "File con marca temporale M7M");
+
+    /// <summary>
+    /// File firmati: il .p7m e i file con marca temporale che lo contengono
+    /// (.tsd, .m7m) si associano insieme, con un solo interruttore.
+    /// </summary>
+    public static readonly IReadOnlyList<FileAssociationOption> SignedFiles = [P7m, Tsd, M7m];
 
     public static void RemoveObsoleteAssociations()
     {
@@ -17,6 +25,58 @@ public static class FileAssociationService
         {
             Unregister(Zip);
             NotifyShellAssociationChanged();
+        }
+    }
+
+    /// <summary>true solo se tutti i tipi indicati si aprono con Apri P7M.</summary>
+    public static bool AreAssociated(IReadOnlyList<FileAssociationOption> options) => options.All(IsAssociated);
+
+    /// <summary>
+    /// Associa o libera insieme più tipi (l'interruttore dei file firmati),
+    /// avvisando Esplora file una volta sola alla fine.
+    /// </summary>
+    public static void SetAssociations(IReadOnlyList<FileAssociationOption> options, bool enabled)
+    {
+        foreach (var option in options)
+        {
+            Apply(option, enabled);
+        }
+
+        NotifyShellAssociationChanged();
+    }
+
+    /// <summary>
+    /// Dalla 2.0 i file firmati si associano insieme (.p7m, .tsd, .m7m). Chi
+    /// aveva già scelto Apri P7M per i .p7m riceve, una volta sola, anche .tsd
+    /// e .m7m. Solo nella versione con installer: il pacchetto (Store) dichiara
+    /// le sue associazioni nel manifest. Restituisce true se le impostazioni
+    /// sono cambiate e vanno salvate.
+    /// </summary>
+    public static bool CompleteSignedFileAssociationsOnce(ApriP7M.Core.Settings.AppSettings settings)
+    {
+        if (settings.SignedFileAssociationsCompleted || IsPackaged())
+        {
+            return false;
+        }
+
+        settings.SignedFileAssociationsCompleted = true;
+        if (IsAssociated(P7m) && !AreAssociated(SignedFiles))
+        {
+            SetAssociations(SignedFiles, enabled: true);
+        }
+
+        return true;
+    }
+
+    public static bool IsPackaged()
+    {
+        try
+        {
+            return Windows.ApplicationModel.Package.Current is not null;
+        }
+        catch (InvalidOperationException)
+        {
+            return false;
         }
     }
 
@@ -28,6 +88,12 @@ public static class FileAssociationService
 
     public static void SetAssociation(FileAssociationOption option, bool enabled)
     {
+        Apply(option, enabled);
+        NotifyShellAssociationChanged();
+    }
+
+    private static void Apply(FileAssociationOption option, bool enabled)
+    {
         if (enabled)
         {
             Register(option);
@@ -36,8 +102,6 @@ public static class FileAssociationService
         {
             Unregister(option);
         }
-
-        NotifyShellAssociationChanged();
     }
 
     private static void Register(FileAssociationOption option)

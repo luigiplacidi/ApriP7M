@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Il verde delle InfoBar "è andato bene", unico per tutta l'app. Si unisce nelle
+     Resources di ogni InfoBar che è o può diventare Success (MergedDictionaries):
+     in Application.Resources lo stato visivo dell'InfoBar non lo prende.
+     In scuro il fondo di sistema è oliva (#393D1B) e sembrava l'ocra dell'allarme:
+     qui un verde vero, della famiglia della banda privacy (testo bianco 13,3:1,
+     spunta verde 6,5:1). Chiaro e alto contrasto: i colori di sistema di sempre.
+     La chiave è quella del template InfoBar di WinUI (stato Success, ContentRoot). -->
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Light">
+            <SolidColorBrush x:Key="InfoBarSuccessSeverityBackgroundBrush" Color="{ThemeResource SystemFillColorSuccessBackground}" />
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="Dark">
+            <SolidColorBrush x:Key="InfoBarSuccessSeverityBackgroundBrush" Color="#1C3524" />
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="HighContrast">
+            <SolidColorBrush x:Key="InfoBarSuccessSeverityBackgroundBrush" Color="{ThemeResource SystemColorWindowColor}" />
+        </ResourceDictionary>
+    </ResourceDictionary.ThemeDictionaries>
+</ResourceDictionary>

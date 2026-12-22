@@ -28,6 +28,49 @@ public sealed class InvoiceDocument
 
     public List<InvoiceLine> Lines { get; set; } = new();
     public List<VatSummary> VatSummaries { get; set; } = new();
+
+    // Dati che servono a chi deve pagare o registrare la fattura. Nel PDF
+    // compaiono solo se presenti: una fattura senza questi dati esce identica
+    // a quella di sempre.
+    public List<Withholding> Withholdings { get; set; } = new();    // DatiRitenuta
+    public List<PensionFund> PensionFunds { get; set; } = new();    // DatiCassaPrevidenziale
+    public string StampDutyAmount { get; set; } = "";               // DatiBollo/ImportoBollo
+    public List<string> Reasons { get; set; } = new();              // Causale
+    public List<PaymentTerms> Payments { get; set; } = new();       // DatiPagamento
+}
+
+/// <summary>Ritenuta d'acconto o previdenziale (DatiRitenuta).</summary>
+public sealed class Withholding
+{
+    public string Type { get; set; } = "";             // TipoRitenuta (RT01...)
+    public string Amount { get; set; } = "";           // ImportoRitenuta
+    public string Rate { get; set; } = "";             // AliquotaRitenuta
+    public string PaymentReason { get; set; } = "";    // CausalePagamento
+}
+
+/// <summary>Contributo cassa previdenziale (DatiCassaPrevidenziale).</summary>
+public sealed class PensionFund
+{
+    public string Type { get; set; } = "";             // TipoCassa (TC01...)
+    public string Rate { get; set; } = "";             // AlCassa
+    public string Amount { get; set; } = "";           // ImportoContributoCassa
+}
+
+/// <summary>Condizioni e dettagli di pagamento (DatiPagamento).</summary>
+public sealed class PaymentTerms
+{
+    public string Conditions { get; set; } = "";       // CondizioniPagamento (TP01...)
+    public List<PaymentDetail> Details { get; set; } = new();
+}
+
+public sealed class PaymentDetail
+{
+    public string Method { get; set; } = "";           // ModalitaPagamento (MP05...)
+    public string DueDate { get; set; } = "";          // DataScadenzaPagamento
+    public string Amount { get; set; } = "";           // ImportoPagamento
+    public string Iban { get; set; } = "";             // IBAN
+    public string Bank { get; set; } = "";             // IstitutoFinanziario
+    public string Beneficiary { get; set; } = "";      // Beneficiario
 }
 
 public sealed class Party
@@ -53,6 +96,8 @@ public sealed class VatSummary
     public string VatRate { get; set; } = "";
     public string TaxableAmount { get; set; } = "";    // ImponibileImporto
     public string Tax { get; set; } = "";              // Imposta
+    public string Nature { get; set; } = "";           // Natura (N1...N7), per operazioni senza IVA
+    public string Chargeability { get; set; } = "";    // EsigibilitaIVA (I, D, S = split payment)
 }
 
 /// <summary>Allegato incorporato nell'XML (Allegati/Attachment, base64).</summary>

@@ -42,3 +42,8 @@ Thumbs.db
 *.nupkg
 packages/
 .nuget/
+test-corpus/generated/
+
+# Segreto di firma dei codici di sblocco: MAI in git (il repo pubblico lo esporrebbe).
+unlock-secret.txt
+unlock-secret-previous.txt

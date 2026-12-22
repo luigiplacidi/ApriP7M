@@ -1,56 +1,36 @@
-using ApriP7M.App.Services;
-using ApriP7M.Store;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
-using Windows.System;
 
 namespace ApriP7M.App.Controls;
 
+/// <summary>
+/// Rimando breve al sostegno del progetto, usato in "Informazioni e aiuto".
+/// Il resto (perché l'app è gratis, a cosa servono le donazioni, i pulsanti
+/// per offrire un caffè o lasciare una recensione) sta nella pagina dedicata
+/// "Sostieni Apri P7M", raggiungibile anche dal menu principale.
+/// </summary>
 public sealed partial class SupportProjectCard : UserControl
 {
-    private readonly IStoreService _store = new MicrosoftStoreService();
-
     public SupportProjectCard()
     {
         InitializeComponent();
-        if (DonationLinks.HasSatispay)
-        {
-            SatispayButton.Visibility = Visibility.Visible;
-        }
+
+        // Testo e pulsante in colonna se lo spazio non basta o il testo di Windows è grande.
+        Services.AdaptiveButtonRow.Attach(
+            this,
+            () => 850,
+            stack =>
+            {
+                SupportCardGrid.Orientation = stack ? Orientation.Vertical : Orientation.Horizontal;
+                SupportLinkButton.HorizontalAlignment = stack ? HorizontalAlignment.Left : HorizontalAlignment.Stretch;
+            });
     }
 
-    private async void Donate_Click(object sender, RoutedEventArgs e)
-        => await OpenLinkAsync(DonationLinks.PayPal);
-
-    private async void Satispay_Click(object sender, RoutedEventArgs e)
-        => await OpenLinkAsync(DonationLinks.Satispay);
-
-    private static async Task OpenLinkAsync(string url)
+    private void GoToSupportPage_Click(object sender, RoutedEventArgs e)
     {
-        if (string.IsNullOrWhiteSpace(url))
+        if (App.MainWindow is MainWindow window)
         {
-            return;
-        }
-
-        try
-        {
-            await Launcher.LaunchUriAsync(new Uri(url));
-        }
-        catch
-        {
-            // Un link che non si apre non deve far cadere l'app.
-        }
-    }
-
-    private async void Review_Click(object sender, RoutedEventArgs e)
-    {
-        try
-        {
-            await _store.RequestReviewAsync();
-        }
-        catch
-        {
-            // Un link che non si apre non deve far cadere l'app.
+            window.NavigateTo("support");
         }
     }
 }

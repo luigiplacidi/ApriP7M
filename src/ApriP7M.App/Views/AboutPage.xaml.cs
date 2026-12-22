@@ -15,6 +15,12 @@ public sealed partial class AboutPage : Page
     {
         InitializeComponent();
         VersionText.Text = $"Versione {GetVersion()}";
+
+        // Due versioni, due modi di aggiornarsi: il testo dice quello vero.
+        UpdatesText.Text = ApriP7M.App.Services.AppDistribution.IsPackagedStoreApp
+            ? "Gli aggiornamenti arrivano dal Microsoft Store."
+            : "Hai la versione scaricata dal sito: le nuove versioni si scaricano da aprip7m.it. " +
+              "La versione del Microsoft Store invece si aggiorna da sola.";
     }
 
     private static string GetVersion()
@@ -26,7 +32,7 @@ public sealed partial class AboutPage : Page
         }
         catch
         {
-            return "1.0.12";
+            return "2.0.0";
         }
     }
 
@@ -39,18 +45,18 @@ public sealed partial class AboutPage : Page
 
             if (result.UpdateAvailable)
             {
-                UpdateBar.Title = "È disponibile una nuova versione di Apri P7M.";
+                UpdateBar.Title = "È disponibile una nuova versione di Apri P7M";
                 UpdateBar.Severity = InfoBarSeverity.Informational;
             }
             else if (result.CheckSucceeded)
             {
-                UpdateBar.Title = "Nessun aggiornamento: hai già l'ultima versione.";
+                UpdateBar.Title = "Nessun aggiornamento: hai già l'ultima versione";
                 UpdateBar.Severity = InfoBarSeverity.Success;
             }
             else
             {
-                UpdateBar.Title = "Il controllo automatico funziona solo con la versione Microsoft Store. " +
-                    "Con l'installer, scarica le nuove versioni da aprip7m.it/download.";
+                UpdateBar.Title = "Il controllo automatico c'è solo nella versione del Microsoft Store. " +
+                    "Se hai scaricato l'app dal sito, trovi le nuove versioni su aprip7m.it/download";
                 UpdateBar.Severity = InfoBarSeverity.Informational;
             }
 

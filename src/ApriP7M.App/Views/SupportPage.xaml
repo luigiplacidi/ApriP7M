@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="ApriP7M.App.Views.SupportPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    FontSize="{StaticResource AppBodyFontSize}"
+    Background="{ThemeResource ApplicationPageBackgroundThemeBrush}">
+
+    <ScrollViewer>
+        <StackPanel Style="{StaticResource PageRootStyle}">
+            <TextBlock Text="Sostieni Apri P7M" Style="{StaticResource PageTitleStyle}"
+                       AutomationProperties.HeadingLevel="Level1" />
+
+            <!-- Prima di tutto, in grassetto: chi arriva qui non deve pensare che
+                 l'app chieda un pagamento. -->
+            <TextBlock Text="Non devi pagare niente: Apri P7M è gratis e lo resta."
+                       Style="{StaticResource StrongTextStyle}"
+                       TextWrapping="Wrap" />
+
+            <!-- Testo in prima persona, adattato da "Due parole da chi l'ha
+                 fatto" del sito: qui l'app è tutta gratuita, niente parti
+                 a pagamento né prezzi, le donazioni non sbloccano nulla. -->
+            <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                    BorderThickness="1" CornerRadius="8" Padding="24">
+                <StackPanel Spacing="10">
+                    <TextBlock Text="Due parole da chi l'ha fatto" Style="{StaticResource CardHeadingStyle}"
+                               AutomationProperties.HeadingLevel="Level2" />
+                    <TextBlock TextWrapping="Wrap"
+                               Text="Mi chiamo Luigi. Ho scritto Apri P7M per mia moglie, che riceveva file .p7m e non riusciva ad aprirli senza caricarli su qualche sito. Poi l'ho messo a disposizione di tutti, gratis e senza pubblicità." />
+                    <TextBlock TextWrapping="Wrap"
+                               Text="Tenerlo in piedi però chiede tempo: le fatture elettroniche cambiano, Windows si aggiorna, arrivano email con file che non si aprono e a cui rispondo io. Lo faccio da solo, nel tempo libero." />
+                    <TextBlock TextWrapping="Wrap"
+                               Text="Apri P7M è e resta gratuito, senza pubblicità e senza funzioni bloccate: lo è oggi e lo resterà. Un caffè o una recensione, se vuoi offrirmeli, sono un grazie libero: non sbloccano nulla e non servono per usare l'app." />
+                    <TextBlock Text="Luigi" Style="{StaticResource StrongTextStyle}" />
+                </StackPanel>
+            </Border>
+
+            <!-- Voci da confermare con Luigi: niente certificato di firma, che
+                 l'app non usa (nessuna voce da inventare). -->
+            <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                    BorderThickness="1" CornerRadius="8" Padding="24">
+                <StackPanel Spacing="8">
+                    <TextBlock Text="A cosa servono le donazioni" Style="{StaticResource CardHeadingStyle}"
+                               AutomationProperties.HeadingLevel="Level2" />
+                    <TextBlock TextWrapping="Wrap" Text="• L'account sviluppatore del Microsoft Store." />
+                    <TextBlock TextWrapping="Wrap" Text="• Il dominio e il sito aprip7m.it." />
+                    <TextBlock TextWrapping="Wrap" Text="• Le ore di sviluppo, le correzioni e le risposte alle email." />
+                </StackPanel>
+            </Border>
+
+            <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                    BorderThickness="1" CornerRadius="8" Padding="24">
+                <StackPanel Spacing="14">
+                    <TextBlock Text="Un gesto libero" Style="{StaticResource CardHeadingStyle}"
+                               AutomationProperties.HeadingLevel="Level2" />
+                    <TextBlock TextWrapping="Wrap"
+                               Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                               Text="Un caffè facoltativo: se e quanto offrire lo decidi tu, in qualsiasi momento." />
+                    <StackPanel x:Name="DonationButtonsPanel" Orientation="Horizontal" Spacing="8">
+                        <Button Content="Offri un caffè con PayPal" Click="Donate_Click" />
+                        <Button x:Name="SatispayButton"
+                                Content="Offri un caffè con Satispay"
+                                Visibility="Collapsed"
+                                Click="Satispay_Click" />
+                    </StackPanel>
+                    <StackPanel Spacing="4">
+                        <Button Content="Lascia una recensione" HorizontalAlignment="Left" Click="Review_Click" />
+                        <TextBlock TextWrapping="Wrap"
+                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                   Text="Non costa nulla e aiuta altre persone a trovare l'app." />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                    BorderThickness="1" CornerRadius="8" Padding="24">
+                <Grid ColumnSpacing="16">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Spacing="2" VerticalAlignment="Center">
+                        <TextBlock Text="Mostra ogni tanto un invito a sostenere il progetto"
+                                   Style="{StaticResource CardHeadingStyle}"
+                                   AutomationProperties.HeadingLevel="Level2"
+                                   TextWrapping="Wrap" />
+                        <TextBlock TextWrapping="Wrap"
+                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                   Text="Se attivo, dopo un po' di uso Apri P7M propone ogni tanto questa pagina (mai più di una volta ogni pochi giorni). Si può disattivare quando vuoi." />
+                    </StackPanel>
+                    <ToggleSwitch x:Name="InviteToggle" Grid.Column="1" VerticalAlignment="Center"
+                                  AutomationProperties.Name="Mostra ogni tanto un invito a sostenere il progetto"
+                                  OnContent="Attivato" OffContent="Disattivato"
+                                  Toggled="InviteToggle_Toggled" />
+                </Grid>
+            </Border>
+
+        </StackPanel>
+    </ScrollViewer>
+</Page>

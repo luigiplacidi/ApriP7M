@@ -28,6 +28,22 @@ public class PrivacyAndDiagnosticsTests
         Assert.DoesNotContain(@"C:\Users", redacted);
     }
 
+    [Theory]
+    [InlineData(@"Errore aprendo C:\Users\Gianni Rossi\Desktop\fattura mario.p7m")]
+    [InlineData(@"Accesso negato a '\\server\Studio Bianchi\fatture\gennaio.xml'")]
+    public void SafeLogger_Redact_RemovesPathsWithSpaces(string input)
+    {
+        // Prima il filtro si fermava al primo spazio e nel log restava
+        // "Rossi\Desktop\..." o "Bianchi\fatture\...".
+        var redacted = SafeLogger.Redact(input);
+
+        Assert.DoesNotContain("Rossi", redacted);
+        Assert.DoesNotContain("Desktop", redacted);
+        Assert.DoesNotContain("mario", redacted);
+        Assert.DoesNotContain("Bianchi", redacted);
+        Assert.DoesNotContain("gennaio", redacted);
+    }
+
     [Fact]
     public void DiagnosticBuilder_ProducesMinimizedPayload()
     {

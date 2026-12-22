@@ -8,6 +8,95 @@
             <ResourceDictionary.MergedDictionaries>
                 <XamlControlsResources xmlns="using:Microsoft.UI.Xaml.Controls" />
             </ResourceDictionary.MergedDictionaries>
+
+            <ResourceDictionary.ThemeDictionaries>
+                <!-- Un solo verde per "i documenti restano sul PC", in tutta l'app. -->
+                <ResourceDictionary x:Key="Light">
+                    <SolidColorBrush x:Key="PrivacyBandBackgroundBrush" Color="#DFF6E6" />
+                    <SolidColorBrush x:Key="PrivacyBandForegroundBrush" Color="#0F6B3A" />
+                </ResourceDictionary>
+                <ResourceDictionary x:Key="Dark">
+                    <SolidColorBrush x:Key="PrivacyBandBackgroundBrush" Color="#123322" />
+                    <SolidColorBrush x:Key="PrivacyBandForegroundBrush" Color="#A8F0C1" />
+                </ResourceDictionary>
+                <ResourceDictionary x:Key="HighContrast">
+                    <SolidColorBrush x:Key="PrivacyBandBackgroundBrush" Color="{ThemeResource SystemColorWindowColor}" />
+                    <SolidColorBrush x:Key="PrivacyBandForegroundBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+                </ResourceDictionary>
+            </ResourceDictionary.ThemeDictionaries>
+
+            <!-- Testo un po' più grande del normale (14): chi usa l'app spesso non
+                 è giovane, e 15 si legge meglio senza sembrare un'app per bambini. -->
+            <x:Double x:Key="ControlContentThemeFontSize">15</x:Double>
+            <x:Double x:Key="AppBodyFontSize">15</x:Double>
+
+            <!-- Stessa impaginazione in ogni pagina: stessi margini, stessa larghezza,
+                 stesso titolo. Prima ogni pagina aveva i suoi e il titolo "saltava".
+                 In fondo 48: l'ultima scheda finisce ben sopra la banda verde della
+                 privacy, che resta fissa sotto la pagina e non deve sembrare coprirla. -->
+            <Style x:Key="PageRootStyle" TargetType="StackPanel">
+                <Setter Property="Padding" Value="32,24,32,48" />
+                <Setter Property="Spacing" Value="16" />
+                <Setter Property="MaxWidth" Value="960" />
+                <Setter Property="HorizontalAlignment" Value="Left" />
+            </Style>
+
+            <Style x:Key="PageTitleStyle" TargetType="TextBlock" BasedOn="{StaticResource TitleTextBlockStyle}">
+                <Setter Property="TextWrapping" Value="Wrap" />
+            </Style>
+
+            <Style x:Key="CardHeadingStyle" TargetType="TextBlock" BasedOn="{StaticResource BodyStrongTextBlockStyle}">
+                <Setter Property="FontSize" Value="18" />
+                <Setter Property="TextWrapping" Value="Wrap" />
+            </Style>
+
+            <Style x:Key="StrongTextStyle" TargetType="TextBlock" BasedOn="{StaticResource BodyStrongTextBlockStyle}">
+                <Setter Property="FontSize" Value="{StaticResource AppBodyFontSize}" />
+            </Style>
+
+            <!-- Per il testo e le icone creati da codice (dialogo "Dettagli della firma"):
+                 un pennello preso da Application.Current.Resources resta quello del tema
+                 di Windows, uno stile con ThemeResource segue il tema dell'elemento. -->
+            <Style x:Key="SecondaryTextStyle" TargetType="TextBlock">
+                <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
+                <Setter Property="TextWrapping" Value="Wrap" />
+            </Style>
+
+            <!-- Segni davanti a un valore: spunta verde (va bene), X rossa (grave),
+                 "i" grigia (informazione, non serve fare nulla): non l'accento di Windows, che
+                 con un accento giallo o arancio diventerebbe ocra. -->
+            <Style x:Key="MarkOkIconStyle" TargetType="FontIcon">
+                <Setter Property="Glyph" Value="&#xE930;" />
+                <Setter Property="FontSize" Value="16" />
+                <Setter Property="Foreground" Value="{ThemeResource SystemFillColorSuccessBrush}" />
+            </Style>
+            <Style x:Key="MarkErrorIconStyle" TargetType="FontIcon">
+                <Setter Property="Glyph" Value="&#xEA39;" />
+                <Setter Property="FontSize" Value="16" />
+                <Setter Property="Foreground" Value="{ThemeResource SystemFillColorCriticalBrush}" />
+            </Style>
+            <Style x:Key="MarkInfoIconStyle" TargetType="FontIcon">
+                <Setter Property="Glyph" Value="&#xE946;" />
+                <Setter Property="FontSize" Value="16" />
+                <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
+            </Style>
+
+            <!-- L'azione principale di una pagina: grande, facile da vedere e da colpire. -->
+            <Style x:Key="PrimaryActionButtonStyle" TargetType="Button" BasedOn="{StaticResource AccentButtonStyle}">
+                <Setter Property="MinHeight" Value="44" />
+                <Setter Property="MinWidth" Value="200" />
+                <Setter Property="Padding" Value="20,8" />
+                <Setter Property="FontSize" Value="16" />
+            </Style>
+
+            <!-- Stessa misura, senza colore: quando nella pagina c'è un'altra azione
+                 principale (per esempio "Apri la cartella dei PDF" dopo una conversione). -->
+            <Style x:Key="SecondaryActionButtonStyle" TargetType="Button" BasedOn="{StaticResource DefaultButtonStyle}">
+                <Setter Property="MinHeight" Value="44" />
+                <Setter Property="MinWidth" Value="200" />
+                <Setter Property="Padding" Value="20,8" />
+                <Setter Property="FontSize" Value="16" />
+            </Style>
         </ResourceDictionary>
     </Application.Resources>
 </Application>

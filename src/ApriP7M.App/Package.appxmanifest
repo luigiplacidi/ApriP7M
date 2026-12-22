@@ -3,13 +3,17 @@
   xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
   xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
   xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+  xmlns:uap2="http://schemas.microsoft.com/appx/manifest/uap/windows10/2"
   xmlns:uap3="http://schemas.microsoft.com/appx/manifest/uap/windows10/3"
-  IgnorableNamespaces="uap rescap uap3">
+  xmlns:desktop4="http://schemas.microsoft.com/appx/manifest/desktop/windows10/4"
+  xmlns:desktop5="http://schemas.microsoft.com/appx/manifest/desktop/windows10/5"
+  xmlns:com="http://schemas.microsoft.com/appx/manifest/com/windows10"
+  IgnorableNamespaces="uap rescap uap2 uap3 desktop4 desktop5 com">
 
   <Identity
     Name="LuigiPlacidi.ApriP7M"
     Publisher="CN=49CB2193-8833-4EE0-B011-626387CE17BD"
-    Version="1.0.12.0" />
+    Version="2.0.0.0" />
 
   <Properties>
     <DisplayName>Apri P7M</DisplayName>
@@ -40,12 +44,25 @@
       </uap:VisualElements>
 
       <Extensions>
-        <!-- Associazioni file: aprire .p7m e .xml direttamente da Esplora risorse. -->
+        <!-- Associazioni file: aprire .p7m (anche con marca temporale: .tsd, .m7m) e .xml direttamente da Esplora risorse. -->
+        <!-- Il tasto destro "Converti in PDF con Apri P7M" non è un verbo di queste
+             associazioni (uap3:Verb): lo dà il gestore del menu più sotto. Con
+             entrambi, in "Mostra altre opzioni" la voce compariva due volte.
+             Il doppio clic ("open") resta com'era. -->
         <uap:Extension Category="windows.fileTypeAssociation">
           <uap:FileTypeAssociation Name="p7m">
             <uap:DisplayName>File firmato P7M</uap:DisplayName>
             <uap:SupportedFileTypes>
               <uap:FileType>.p7m</uap:FileType>
+            </uap:SupportedFileTypes>
+          </uap:FileTypeAssociation>
+        </uap:Extension>
+        <uap:Extension Category="windows.fileTypeAssociation">
+          <uap:FileTypeAssociation Name="tsdm7m">
+            <uap:DisplayName>File con marca temporale</uap:DisplayName>
+            <uap:SupportedFileTypes>
+              <uap:FileType>.tsd</uap:FileType>
+              <uap:FileType>.m7m</uap:FileType>
             </uap:SupportedFileTypes>
           </uap:FileTypeAssociation>
         </uap:Extension>
@@ -57,6 +74,47 @@
             </uap:SupportedFileTypes>
           </uap:FileTypeAssociation>
         </uap:Extension>
+        <!-- Niente associazione .zip nel pacchetto Store: Windows potrebbe chiedere
+             "Come vuoi aprire questo file?" e far scegliere Apri P7M "sempre" per
+             tutti gli ZIP. Il tasto destro sugli ZIP c'è lo stesso (gestore qui sotto). -->
+
+        <!-- Tasto destro nel menu di Windows 11: un verbo di associazione
+             (uap3:Verb) finirebbe solo in "Mostra altre opzioni", senza icona e
+             solo se Apri P7M è il programma predefinito. Questo gestore
+             (ApriP7M.ShellMenu.dll, IExplorerCommand) mette la voce, con l'icona,
+             nel menu breve su .p7m, .tsd, .m7m, .xml, .zip e cartelle, qualunque
+             sia il programma che li apre e con qualunque numero di file.
+             Windows lo carica in un processo dllhost separato (SurrogateServer).
+             Il Clsid deve coincidere con CLSID_ConvertiCommand in ShellMenu.cpp. -->
+        <desktop4:Extension Category="windows.fileExplorerContextMenus">
+          <desktop4:FileExplorerContextMenus>
+            <desktop4:ItemType Type=".p7m">
+              <desktop4:Verb Id="ConvertiMenuBreve" Clsid="723BBA99-9DB6-411D-966E-985BCE4096B1" />
+            </desktop4:ItemType>
+            <desktop4:ItemType Type=".tsd">
+              <desktop4:Verb Id="ConvertiMenuBreve" Clsid="723BBA99-9DB6-411D-966E-985BCE4096B1" />
+            </desktop4:ItemType>
+            <desktop4:ItemType Type=".m7m">
+              <desktop4:Verb Id="ConvertiMenuBreve" Clsid="723BBA99-9DB6-411D-966E-985BCE4096B1" />
+            </desktop4:ItemType>
+            <desktop4:ItemType Type=".xml">
+              <desktop4:Verb Id="ConvertiMenuBreve" Clsid="723BBA99-9DB6-411D-966E-985BCE4096B1" />
+            </desktop4:ItemType>
+            <desktop4:ItemType Type=".zip">
+              <desktop4:Verb Id="ConvertiMenuBreve" Clsid="723BBA99-9DB6-411D-966E-985BCE4096B1" />
+            </desktop4:ItemType>
+            <desktop5:ItemType Type="Directory">
+              <desktop5:Verb Id="ConvertiMenuBreve" Clsid="723BBA99-9DB6-411D-966E-985BCE4096B1" />
+            </desktop5:ItemType>
+          </desktop4:FileExplorerContextMenus>
+        </desktop4:Extension>
+        <com:Extension Category="windows.comServer">
+          <com:ComServer>
+            <com:SurrogateServer DisplayName="Apri P7M - tasto destro">
+              <com:Class Id="723BBA99-9DB6-411D-966E-985BCE4096B1" Path="ApriP7M.ShellMenu.dll" ThreadingModel="STA" />
+            </com:SurrogateServer>
+          </com:ComServer>
+        </com:Extension>
       </Extensions>
     </Application>
   </Applications>

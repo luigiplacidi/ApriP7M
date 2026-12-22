@@ -41,5 +41,4 @@ jobs:
           generate_release_notes: true
           files: |
             artifacts/Apri P7M Setup x64.exe
-            artifacts/Apri P7M StoreUpload x64.msixupload
             artifacts/Apri P7M x64.msix
