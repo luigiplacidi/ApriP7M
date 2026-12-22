@@ -621,7 +621,7 @@ public class BatchConversionTests : IDisposable
         Assert.Equal(0, registry.Count);
     }
 
-    [Fact]
+    [OnlyOnWindowsFact]
     public void TempFileRegistry_FileStillOpen_StaysRegistered()
     {
         var path = Path.Combine(NewFolder("aperto"), "x.pdf.12345678.tmp");

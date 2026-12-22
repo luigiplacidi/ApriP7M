@@ -23,7 +23,7 @@ public class ContextVerbPlanTests
     public void VerbKey_IsOnTheTypeNotOnTheAssociation(string target, string expected)
         => Assert.Equal(expected, ContextVerbPlan.VerbKeyPath(target));
 
-    [Fact]
+    [OnlyOnWindowsFact]
     public void Register_WritesTextIconMultiSelectAndCommand_ForEveryTarget()
     {
         var keys = ContextVerbPlan.BuildRegistration(Exe);
@@ -44,7 +44,7 @@ public class ContextVerbPlanTests
         }
     }
 
-    [Fact]
+    [OnlyOnWindowsFact]
     public void Command_UsesTheSameSwitchTheAppReads()
     {
         Assert.Equal(ConvertRequestCollector.ConvertSwitch, ContextVerbPlan.ConvertSwitch);
@@ -55,7 +55,7 @@ public class ContextVerbPlanTests
         Assert.Equal([@"C:\Le mie fatture\f 1.xml.p7m"], request.Paths);
     }
 
-    [Fact]
+    [OnlyOnWindowsFact]
     public void Register_NeverTouchesTheDefaultAssociations()
     {
         // Le associazioni predefinite (Software\Classes\.p7m, i ProgId) restano

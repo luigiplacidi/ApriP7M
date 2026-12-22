@@ -10,7 +10,7 @@ namespace ApriP7M.Core.Tests;
 /// </summary>
 public class ExplorerSelectTests
 {
-    [Theory]
+    [OnlyOnWindowsTheory]
     [InlineData(@"C:\Users\Anna\Documents\fattura.pdf")]
     [InlineData(@"C:\Users\Anna\Documenti con spazi\Fattura n. 3 (copia).pdf")]
     [InlineData(@"\\server\condivisa\fattura & ricevuta.pdf")]

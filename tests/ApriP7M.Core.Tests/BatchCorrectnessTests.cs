@@ -376,7 +376,7 @@ public class BatchCorrectnessTests : IDisposable
     // M3 — "Sostituisci" non sovrascrive il PDF di una fattura diversa
     // ------------------------------------------------------------------
 
-    [Theory]
+    [OnlyOnWindowsTheory]
     [InlineData("Rossi Srl")]
     [InlineData("ROSSI S.R.L.")]
     public async Task Convert_Overwrite_DifferentInvoiceSameName_DoesNotOverwrite(string otherSupplier)

@@ -77,7 +77,7 @@ public class ConvertRequestCollectorTests
         Assert.Equal([expected], r.Paths);
     }
 
-    [Fact]
+    [OnlyOnWindowsFact]
     public void Merge_KeepsTheOrderOfArrival()
     {
         var list = ConvertRequestCollector.Merge([@"C:\b\2.p7m"], [@"C:\a\1.p7m", @"C:\c\3.zip"]);
@@ -85,7 +85,7 @@ public class ConvertRequestCollectorTests
         Assert.Equal([@"C:\b\2.p7m", @"C:\a\1.p7m", @"C:\c\3.zip"], list);
     }
 
-    [Fact]
+    [OnlyOnWindowsFact]
     public void Merge_SamePathWrittenDifferently_IsOneItem()
     {
         // Maiuscole, "..", barre in avanti o finali: per Windows è lo stesso file/cartella.
@@ -96,7 +96,7 @@ public class ConvertRequestCollectorTests
         Assert.Equal([@"C:\Cartella\F.p7m", @"C:\Cartella\Sotto"], list);
     }
 
-    [Fact]
+    [OnlyOnWindowsFact]
     public void Merge_IgnoresBlankAndInvalidPaths()
     {
         var list = ConvertRequestCollector.Merge([], ["", "   ", "C:\\a\0b.p7m", @"C:\a\ok.p7m"]);
@@ -104,7 +104,7 @@ public class ConvertRequestCollectorTests
         Assert.Equal([@"C:\a\ok.p7m"], list);
     }
 
-    [Fact]
+    [OnlyOnWindowsFact]
     public void Merge_DriveRootKeepsItsBackslash()
     {
         var list = ConvertRequestCollector.Merge([], [@"D:\", "D:/"]);

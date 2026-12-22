@@ -38,7 +38,7 @@ public class BatchDestinationTextTests
     public void FolderNotChosenYet_SaysNothing(string? folder)
         => Assert.Null(BatchDestinationText.Describe(OutputLocation.Folder, folder, withExcelList: true));
 
-    [Theory]
+    [OnlyOnWindowsTheory]
     [InlineData(@"C:\Users\Anna\Documents\Apri P7M - PDF", "Documenti › Apri P7M - PDF")]
     [InlineData(@"C:\Users\Anna\Documents\Apri P7M - PDF\", "Documenti › Apri P7M - PDF")]
     [InlineData(@"c:\users\anna\documents\Studio\2026", "Documenti › Studio › 2026")]
@@ -51,7 +51,7 @@ public class BatchDestinationTextTests
     public void ShortFolderName(string folder, string expected)
         => Assert.Equal(expected, BatchDestinationText.ShortFolderName(folder, Documents));
 
-    [Theory]
+    [OnlyOnWindowsTheory]
     [InlineData(null)]
     [InlineData("")]
     public void ShortFolderName_WithoutDocuments_UsesTheLastName(string? documents)
