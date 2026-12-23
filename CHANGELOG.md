@@ -3,6 +3,17 @@
 Le novità di ogni versione di Apri P7M. Le release complete, con installer e
 pacchetti, sono nella [pagina release](https://github.com/luigiplacidi/ApriP7M/releases).
 
+## 2.0.1 — 23 dicembre 2026
+
+- Sostenere Apri P7M è più facile da trovare, sempre con discrezione: nella
+  Home c'è una riga con il link "Sostieni Apri P7M", e il piccolo invito a
+  offrire un caffè compare dopo una stampa o un salvataggio (mai all'apertura
+  di un documento). "Non mostrare più" li spegne per sempre
+- Corretto: l'invito poteva non comparire mai, perché arrivava solo se si
+  salvava esattamente al 3°, 13° o 23° documento aperto
+- Testi e note per chi legge il codice più chiari; nessun cambiamento ai
+  documenti, alle conversioni o alla privacy
+
 ## 2.0.0 — 22 dicembre 2026
 
 Tutto gratis, senza limiti, e sempre sul tuo PC.

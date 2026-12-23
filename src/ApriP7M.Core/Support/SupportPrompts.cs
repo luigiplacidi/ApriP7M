@@ -4,6 +4,8 @@ namespace ApriP7M.Core.Support;
 /// Fotografia dello stato del sostegno al progetto al momento della decisione:
 /// le preferenze salvate (<c>AppSettings</c>) più il flag "già invitato in
 /// questa sessione", che vive solo in memoria e non si salva mai su disco.
+/// <see cref="OpensAtLastInvite"/> è quanti documenti erano stati aperti
+/// all'ultimo invito (0 se mai invitato o con impostazioni di versioni precedenti).
 /// </summary>
 public sealed record SupportState(
     int SuccessfulOpens,
@@ -11,13 +13,17 @@ public sealed record SupportState(
     DateTime? LastInviteUtc,
     bool OptedOut,
     bool ReviewAsked,
-    bool InvitedThisSession);
+    bool InvitedThisSession,
+    int OpensAtLastInvite = 0);
 
 /// <summary>Momento in cui si valuta se proporre il sostegno al progetto.</summary>
 public enum SupportMoment
 {
-    /// <summary>Dopo un salvataggio riuscito in anteprima.</summary>
-    AfterSave,
+    /// <summary>
+    /// Dopo un salvataggio o una stampa in anteprima: il documento è servito.
+    /// Mai all'apertura, perché sembrerebbe il prezzo per vederlo.
+    /// </summary>
+    AfterUse,
 
     /// <summary>Dopo una conversione in blocco con molti documenti.</summary>
     AfterLargeConversion,
@@ -41,9 +47,9 @@ public static class SupportPrompts
     // Soglia di documenti in un'unica conversione per considerarla "grande".
     public const int LargeConversionThreshold = 10;
 
-    private const int AfterSaveMinOpens = 3;
-    private const int AfterSaveStep = 10;
-    private static readonly TimeSpan AfterSaveMinInterval = TimeSpan.FromDays(7);
+    private const int AfterUseMinOpens = 3;
+    private const int AfterUseMoreOpens = 10;
+    private static readonly TimeSpan AfterUseMinInterval = TimeSpan.FromDays(7);
     private static readonly TimeSpan AfterLargeConversionMinInterval = TimeSpan.FromDays(30);
     private const int ReviewRequestMinOpens = 5;
 
@@ -63,22 +69,32 @@ public static class SupportPrompts
 
         return moment switch
         {
-            SupportMoment.AfterSave => ShouldInviteAfterSave(s, utcNow),
+            SupportMoment.AfterUse => ShouldInviteAfterUse(s, utcNow),
             SupportMoment.AfterLargeConversion => ShouldInviteAfterLargeConversion(s, utcNow, documentsInRun),
             SupportMoment.ReviewRequest => s.SuccessfulOpens >= ReviewRequestMinOpens && !s.ReviewAsked,
             _ => false
         };
     }
 
-    /// <summary>Prima volta alla 3ª apertura riuscita, poi ogni 10, non più spesso di una volta a settimana.</summary>
-    private static bool ShouldInviteAfterSave(SupportState s, DateTime utcNow)
+    /// <summary>
+    /// La prima volta dal 3° documento aperto in poi (mai al primo). Dopo un
+    /// invito, di nuovo solo con almeno 10 documenti aperti in più e almeno una
+    /// settimana di distanza: chi apre un file ogni tanto lo vede di rado.
+    /// </summary>
+    private static bool ShouldInviteAfterUse(SupportState s, DateTime utcNow)
     {
-        if (s.SuccessfulOpens < AfterSaveMinOpens || (s.SuccessfulOpens - AfterSaveMinOpens) % AfterSaveStep != 0)
+        if (s.SuccessfulOpens < AfterUseMinOpens)
         {
             return false;
         }
 
-        return s.LastInviteUtc is null || utcNow - s.LastInviteUtc.Value >= AfterSaveMinInterval;
+        if (s.LastInviteUtc is null)
+        {
+            return true;
+        }
+
+        return utcNow - s.LastInviteUtc.Value >= AfterUseMinInterval
+            && s.SuccessfulOpens - s.OpensAtLastInvite >= AfterUseMoreOpens;
     }
 
     /// <summary>Solo dopo almeno 10 documenti in un'unica conversione, non più spesso di una volta al mese.</summary>

@@ -24,7 +24,8 @@ public static class SupportSessionState
         settings.LastSupportInviteUtc,
         settings.SupportPromptOptOut,
         settings.ReviewRequested,
-        InvitedThisSession);
+        InvitedThisSession,
+        settings.SupportOpensAtLastInvite);
 
     /// <summary>
     /// Da chiamare quando un invito (caffè o recensione, non la semplice frase
@@ -35,5 +36,6 @@ public static class SupportSessionState
     {
         InvitedThisSession = true;
         settings.LastSupportInviteUtc = DateTime.UtcNow;
+        settings.SupportOpensAtLastInvite = settings.SuccessfulOpenCount;
     }
 }

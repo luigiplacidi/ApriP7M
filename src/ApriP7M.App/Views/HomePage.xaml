@@ -47,6 +47,16 @@
                            AutomationProperties.HeadingLevel="Level1" />
                 <TextBlock x:Name="HeaderSubtitle"
                            TextWrapping="Wrap" />
+                <!-- Una riga breve, sempre nello stesso posto, per chi vuole sostenere
+                     Apri P7M: non è un invito (niente colori né pulsanti). Compare solo
+                     dopo il primo documento aperto e sparisce con "Non mostrare più". -->
+                <TextBlock x:Name="SupportLine"
+                           TextWrapping="Wrap"
+                           Visibility="Collapsed"
+                           Foreground="{ThemeResource TextFillColorSecondaryBrush}">
+                    <Run Text="Se ti è utile, puoi offrire un caffè:" />
+                    <Hyperlink Click="SupportLine_Click">Sostieni Apri P7M</Hyperlink>
+                </TextBlock>
             </StackPanel>
 
             <!-- Il cuore dell'app: trascina o scegli un file. È anche la Home,

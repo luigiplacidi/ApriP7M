@@ -12,18 +12,19 @@ public class SupportPromptsTests
         DateTime? lastInviteUtc = null,
         bool optedOut = false,
         bool reviewAsked = false,
-        bool invitedThisSession = false)
-        => new(successfulOpens, largeConversions, lastInviteUtc, optedOut, reviewAsked, invitedThisSession);
+        bool invitedThisSession = false,
+        int opensAtLastInvite = 0)
+        => new(successfulOpens, largeConversions, lastInviteUtc, optedOut, reviewAsked, invitedThisSession, opensAtLastInvite);
 
     // --- OptedOut: mai, tranne UpdateNotes (che resta solo testo nelle novità) ---
 
     [Fact]
-    public void ShouldInvite_OptedOut_AfterSave_False()
+    public void ShouldInvite_OptedOut_AfterUse_False()
     {
         var now = DateTime.UtcNow;
         var state = State(successfulOpens: 3, optedOut: true);
 
-        Assert.False(SupportPrompts.ShouldInvite(SupportMoment.AfterSave, state, now));
+        Assert.False(SupportPrompts.ShouldInvite(SupportMoment.AfterUse, state, now));
     }
 
     [Fact]
@@ -43,7 +44,7 @@ public class SupportPromptsTests
         var now = DateTime.UtcNow;
         var state = State(successfulOpens: 3, invitedThisSession: true);
 
-        Assert.False(SupportPrompts.ShouldInvite(SupportMoment.AfterSave, state, now));
+        Assert.False(SupportPrompts.ShouldInvite(SupportMoment.AfterUse, state, now));
     }
 
     [Fact]
@@ -52,65 +53,61 @@ public class SupportPromptsTests
         var now = DateTime.UtcNow;
         var state = State(successfulOpens: 3, invitedThisSession: false);
 
-        Assert.True(SupportPrompts.ShouldInvite(SupportMoment.AfterSave, state, now));
+        Assert.True(SupportPrompts.ShouldInvite(SupportMoment.AfterUse, state, now));
     }
 
-    // --- AfterSave: SuccessfulOpens >= 3 e (SuccessfulOpens - 3) % 10 == 0, e almeno 7 giorni dall'ultimo invito ---
+    // --- AfterUse (dopo un salvataggio o una stampa): dal 3° documento aperto in
+    // poi; dopo un invito, di nuovo solo con almeno 10 documenti in più e 7 giorni ---
 
     [Fact]
-    public void ShouldInvite_AfterSave_BelowThreshold_False()
+    public void ShouldInvite_AfterUse_BelowThreshold_False()
     {
         var now = DateTime.UtcNow;
-        var state = State(successfulOpens: 2);
-
-        Assert.False(SupportPrompts.ShouldInvite(SupportMoment.AfterSave, state, now));
-    }
-
-    [Fact]
-    public void ShouldInvite_AfterSave_AtThreshold_True()
-    {
-        var now = DateTime.UtcNow;
-        var state = State(successfulOpens: 3);
-
-        Assert.True(SupportPrompts.ShouldInvite(SupportMoment.AfterSave, state, now));
+        Assert.False(SupportPrompts.ShouldInvite(SupportMoment.AfterUse, State(successfulOpens: 2), now));
     }
 
     [Fact]
-    public void ShouldInvite_AfterSave_NotOnStep_False()
+    public void ShouldInvite_AfterUse_AtThreshold_True()
     {
         var now = DateTime.UtcNow;
-        var state = State(successfulOpens: 12); // (12-3) % 10 == 9
+        Assert.True(SupportPrompts.ShouldInvite(SupportMoment.AfterUse, State(successfulOpens: 3), now));
+    }
 
-        Assert.False(SupportPrompts.ShouldInvite(SupportMoment.AfterSave, state, now));
+    [Theory]
+    [InlineData(4)]
+    [InlineData(7)]
+    [InlineData(12)]
+    public void ShouldInvite_AfterUse_PastThresholdNeverInvited_True(int opens)
+    {
+        // Prima la regola chiedeva ESATTAMENTE il 3°, 13°, 23° documento al
+        // momento del salvataggio: chi salvava al 4° non vedeva mai l'invito.
+        var now = DateTime.UtcNow;
+        Assert.True(SupportPrompts.ShouldInvite(SupportMoment.AfterUse, State(successfulOpens: opens), now));
     }
 
     [Fact]
-    public void ShouldInvite_AfterSave_NextStep_True()
+    public void ShouldInvite_AfterUse_TenMoreOpensAndAWeekLater_True()
     {
         var now = DateTime.UtcNow;
-        var state = State(successfulOpens: 13); // (13-3) % 10 == 0
-
-        Assert.True(SupportPrompts.ShouldInvite(SupportMoment.AfterSave, state, now));
+        var state = State(successfulOpens: 13, lastInviteUtc: now.AddDays(-7), opensAtLastInvite: 3);
+        Assert.True(SupportPrompts.ShouldInvite(SupportMoment.AfterUse, state, now));
     }
 
     [Fact]
-    public void ShouldInvite_AfterSave_LastInviteLessThan7DaysAgo_False()
+    public void ShouldInvite_AfterUse_FewerThanTenMoreOpens_False()
     {
         var now = DateTime.UtcNow;
-        var state = State(successfulOpens: 3, lastInviteUtc: now.AddDays(-6));
-
-        Assert.False(SupportPrompts.ShouldInvite(SupportMoment.AfterSave, state, now));
+        var state = State(successfulOpens: 12, lastInviteUtc: now.AddDays(-30), opensAtLastInvite: 3);
+        Assert.False(SupportPrompts.ShouldInvite(SupportMoment.AfterUse, state, now));
     }
 
     [Fact]
-    public void ShouldInvite_AfterSave_LastInvite7DaysAgoOrMore_True()
+    public void ShouldInvite_AfterUse_LessThanAWeekSinceLastInvite_False()
     {
         var now = DateTime.UtcNow;
-        var state = State(successfulOpens: 13, lastInviteUtc: now.AddDays(-7));
-
-        Assert.True(SupportPrompts.ShouldInvite(SupportMoment.AfterSave, state, now));
+        var state = State(successfulOpens: 40, lastInviteUtc: now.AddDays(-6), opensAtLastInvite: 3);
+        Assert.False(SupportPrompts.ShouldInvite(SupportMoment.AfterUse, state, now));
     }
-
     // --- AfterLargeConversion: documentsInRun >= 10 e almeno 30 giorni dall'ultimo invito (o mai invitato) ---
 
     [Fact]

@@ -206,7 +206,7 @@
                         <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
                             <TextBlock Text="Ti è stato utile?" Style="{StaticResource StrongTextStyle}"
                                        AutomationProperties.HeadingLevel="Level2" />
-                            <TextBlock Text="Tutto gratis, senza pubblicità. Se vuoi, un caffè facoltativo aiuta Apri P7M a restare così."
+                            <TextBlock Text="Se vuoi, puoi offrire un caffè: è facoltativo e aiuta Apri P7M a restare gratis e senza pubblicità."
                                        TextWrapping="Wrap" />
                             <HyperlinkButton Content="Non mostrare più"
                                              MinHeight="44"
@@ -218,6 +218,7 @@
                             <Button Content="PayPal"
                                     MinHeight="44"
                                     HorizontalAlignment="Stretch"
+                                    ToolTipService.ToolTip="Con la carta o il conto PayPal"
                                     AutomationProperties.Name="PayPal: offri un caffè"
                                     Click="SupportPayPal_Click" />
                             <Button x:Name="SupportSatispayButton"
@@ -225,15 +226,16 @@
                                     MinHeight="44"
                                     HorizontalAlignment="Stretch"
                                     Visibility="Collapsed"
+                                    ToolTipService.ToolTip="Con l'app Satispay sul telefono"
                                     AutomationProperties.Name="Satispay: offri un caffè"
                                     Click="SupportSatispay_Click" />
-                            <Button Width="44" Height="44" Padding="0"
+                            <!-- "Più tardi" chiude solo per ora; "Non mostrare più" per sempre.
+                                 Due scritte chiare invece di una X, che confondeva. -->
+                            <Button Content="Più tardi"
+                                    MinHeight="44"
                                     HorizontalAlignment="Stretch"
                                     Click="SupportClose_Click"
-                                    ToolTipService.ToolTip="Chiudi"
-                                    AutomationProperties.Name="Chiudi invito">
-                                <FontIcon Glyph="&#xE711;" FontSize="12" />
-                            </Button>
+                                    AutomationProperties.Name="Più tardi: chiudi l'invito per ora" />
                         </StackPanel>
                     </Grid>
                 </Border>

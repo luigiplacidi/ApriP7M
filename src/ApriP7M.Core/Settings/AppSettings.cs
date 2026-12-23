@@ -31,6 +31,10 @@ public sealed class AppSettings
     // evita di proporlo di nuovo troppo presto.
     public DateTime? LastSupportInviteUtc { get; set; }
 
+    // Quanti documenti erano stati aperti all'ultimo invito: il successivo
+    // arriva solo dopo altri 10 (0 nelle impostazioni delle versioni precedenti).
+    public int SupportOpensAtLastInvite { get; set; }
+
     // true dopo aver già chiesto una volta la recensione nativa del Microsoft
     // Store: non si richiede una seconda volta.
     public bool ReviewRequested { get; set; }

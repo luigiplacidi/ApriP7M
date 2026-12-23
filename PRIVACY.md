@@ -39,7 +39,7 @@ Nella cartella `%LOCALAPPDATA%\Apri P7M`:
   l'assistenza), il testo in alto del rapporto, e dei piccoli contatori che
   servono a non disturbarti: quante volte hai aperto un documento, quante
   conversioni grandi hai fatto, la data dell'ultimo invito a sostenere il
-  progetto, se hai scelto di non vedere più gli inviti e se l'app ha già
+  progetto (e quanti documenti avevi aperto quel giorno), se hai scelto di non vedere più gli inviti e se l'app ha già
   chiesto la recensione. Sono solo numeri, date e scelte;
 - il logo del rapporto, se ne scegli uno: l'app ne tiene una copia in questa
   cartella (`logo-rapporto.png` o `.jpg`), così non dipende da dove stava il file.

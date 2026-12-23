@@ -525,9 +525,22 @@ public sealed partial class HomePage : Page
         PageScrollViewer.ChangeView(null, 0, null, disableAnimation: true);
     }
 
+    private void SupportLine_Click(Microsoft.UI.Xaml.Documents.Hyperlink sender, Microsoft.UI.Xaml.Documents.HyperlinkClickEventArgs args)
+    {
+        if (App.MainWindow is MainWindow window)
+        {
+            window.NavigateTo("support");
+        }
+    }
+
     private void UpdateSectionVisibility()
     {
         ShortcutsSection.Visibility = _mode == PageMode.Home ? Visibility.Visible : Visibility.Collapsed;
+        SupportLine.Visibility = _mode == PageMode.Home
+            && App.Settings.SuccessfulOpenCount >= 1
+            && !App.Settings.SupportPromptOptOut
+                ? Visibility.Visible
+                : Visibility.Collapsed;
         OpenSection.Visibility = _mode is PageMode.Home or PageMode.Open ? Visibility.Visible : Visibility.Collapsed;
         HistorySection.Visibility = _mode == PageMode.History ? Visibility.Visible : Visibility.Collapsed;
         ResultsSection.Visibility = _mode == PageMode.Open && ViewModel.HasResults

@@ -300,18 +300,7 @@
                                Grid.Column="0"
                                VerticalAlignment="Center"
                                TextWrapping="Wrap"
-                               Text="Un caffè aiuta Apri P7M a restare gratuito, se ti è stato utile." />
-                    <!-- Chiude l'invito solo per ora: gli inviti restano attivi.
-                         "Non mostrare più" li spegne. -->
-                    <Button Grid.Row="0"
-                            Grid.Column="1"
-                            Width="44" Height="44" Padding="0"
-                            VerticalAlignment="Top"
-                            Click="BatchSupportClose_Click"
-                            ToolTipService.ToolTip="Chiudi"
-                            AutomationProperties.Name="Chiudi invito">
-                        <FontIcon Glyph="&#xE711;" FontSize="12" />
-                    </Button>
+                               Text="Se Apri P7M ti è stato utile, puoi offrire un caffè: è facoltativo e lo aiuta a restare gratis e senza pubblicità." />
                     <StackPanel x:Name="BatchSupportLinks"
                                 Grid.Row="1"
                                 Grid.Column="0"
@@ -319,6 +308,9 @@
                                 Orientation="Horizontal"
                                 Spacing="16">
                         <HyperlinkButton Content="Sostieni Apri P7M" MinHeight="44" Click="BatchSupportLink_Click" />
+                        <!-- "Più tardi" chiude solo per ora; "Non mostrare più" spegne gli inviti. -->
+                        <HyperlinkButton Content="Più tardi" MinHeight="44" Click="BatchSupportClose_Click"
+                                         AutomationProperties.Name="Più tardi: chiudi l'invito per ora" />
                         <HyperlinkButton Content="Non mostrare più" MinHeight="44" Click="BatchSupportOptOut_Click" />
                     </StackPanel>
                 </Grid>

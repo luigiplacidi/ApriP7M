@@ -129,8 +129,8 @@ public sealed partial class DocumentPreviewPage : Page
 
         LoadItem(item);
         // L'invito al sostegno NON si mostra all'apertura: solo dopo un
-        // salvataggio riuscito (vedi ShowSaved), così non sembra il prezzo
-        // per vedere il documento.
+        // salvataggio o una stampa (il documento è servito), così non sembra
+        // il prezzo per vederlo.
     }
 
     /// <summary>Mostra un documento: usato all'apertura e passando agli altri dello stesso archivio.</summary>
@@ -210,14 +210,14 @@ public sealed partial class DocumentPreviewPage : Page
     }
 
     /// <summary>
-    /// Decide se proporre l'invito al sostegno dopo un salvataggio riuscito,
+    /// Decide se proporre l'invito al sostegno dopo un salvataggio o una stampa,
     /// secondo le regole di <see cref="SupportPrompts"/> (mai se l'utente ha
-    /// scelto di non vederlo più, mai due volte nella stessa sessione, alla 3ª
-    /// apertura riuscita e poi ogni 10, non più spesso di una volta a settimana).
+    /// scelto di non vederlo più, mai due volte nella stessa sessione, dal 3°
+    /// documento aperto in poi, poi con 10 documenti in più e una settimana).
     /// </summary>
     private static bool ShouldOfferSupport()
         => SupportPrompts.ShouldInvite(
-            SupportMoment.AfterSave, SupportSessionState.Build(App.Settings), DateTime.UtcNow);
+            SupportMoment.AfterUse, SupportSessionState.Build(App.Settings), DateTime.UtcNow);
 
     // true se l'invito è già stato mostrato (o chiuso/rifiutato) in questa
     // apertura della pagina: senza, ogni salvataggio successivo (es. "Salva
@@ -227,11 +227,12 @@ public sealed partial class DocumentPreviewPage : Page
     private bool _supportStripHandledThisOpen;
 
     /// <summary>
-    /// Mostra l'invito al sostegno, sotto la conferma di salvataggio. Chiamato
-    /// solo da <see cref="ShowSaved"/>, dopo un salvataggio riuscito: mai
-    /// all'apertura del documento. Sempre chiudibile.
+    /// Mostra l'invito al sostegno sotto il documento. Chiamato da
+    /// <see cref="ShowSaved"/> dopo un salvataggio riuscito e da
+    /// <see cref="Print_Click"/> dopo la stampa: mai all'apertura del
+    /// documento. Sempre chiudibile.
     /// </summary>
-    private void MaybeShowSupportStripAfterSave()
+    private void MaybeShowSupportStrip()
     {
         if (_supportStripHandledThisOpen || !ShouldOfferSupport())
         {
@@ -534,7 +535,12 @@ public sealed partial class DocumentPreviewPage : Page
         {
             // Il visualizzatore potrebbe non essere più disponibile (es.
             // processo del motore terminato): niente da stampare, si va avanti.
+            return;
         }
+
+        // Stampare è il modo più comune di usare il documento: come dopo un
+        // salvataggio, è il momento giusto per l'invito (se le regole lo permettono).
+        MaybeShowSupportStrip();
     }
 
     private bool _viewerConfigured;
@@ -1010,9 +1016,9 @@ public sealed partial class DocumentPreviewPage : Page
         SaveInfo.IsOpen = true;
         UpdateInfoRow();
 
-        // L'invito al sostegno si mostra solo dopo un salvataggio riuscito
+        // L'invito al sostegno si mostra dopo un salvataggio riuscito
         // (qualsiasi pulsante "Salva"), sotto questa conferma: mai all'apertura.
-        MaybeShowSupportStripAfterSave();
+        MaybeShowSupportStrip();
     }
 
     private void ShowSaveFailed()
