@@ -772,7 +772,7 @@ public class BatchConversionTests : IDisposable
     }
 
     // ------------------------------------------------------------------
-    // Correzioni della revisione: ripetizione, limite per documenti,
+    // Casi limite: ripetizione, limite per documenti,
     // collisioni, progressivo, ZIP rovinati, CSV, nomi riservati
     // ------------------------------------------------------------------
 

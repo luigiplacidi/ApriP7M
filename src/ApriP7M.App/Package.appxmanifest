@@ -120,7 +120,9 @@
   </Applications>
 
   <Capabilities>
-    <!-- Nessuna capability di rete: l'app lavora offline. -->
+    <!-- Nessuna capability di rete dichiarata: i documenti si aprono senza internet.
+         Il controllo degli aggiornamenti usa la rete come ogni app desktop (runFullTrust)
+         e si spegne in Impostazioni. -->
     <rescap:Capability Name="runFullTrust" />
   </Capabilities>
 

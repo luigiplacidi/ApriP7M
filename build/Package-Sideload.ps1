@@ -62,6 +62,8 @@ Write-Host "  $cerOut  (certificato da fidare)"
 Write-Host ''
 Write-Host 'Per installarlo:' -ForegroundColor Cyan
 Write-Host '  1) Doppio clic su ApriP7M-Test.cer -> Installa certificato ->'
-Write-Host '     Computer locale -> Autorità di certificazione radice attendibili.'
+Write-Host '     Computer locale -> Persone attendibili (mai tra le autorità radice).'
 Write-Host '  2) Doppio clic sul .msix -> Installa (o: Add-AppxPackage).'
 Write-Host '  3) Apri un .p7m e verifica che l''anteprima PDF appaia.'
+Write-Host '  4) Finite le prove: togli il certificato da Persone attendibili e'
+Write-Host '     cancella la cartella artifacts\sideload (il .pfx ha una password di prova).'

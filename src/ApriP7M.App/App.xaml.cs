@@ -137,9 +137,8 @@ public partial class App : Application
     }
 
     /// <summary>
-    /// Le vecchie installazioni con Pro lasciavano <c>pro.dat</c> nella cartella
-    /// dei dati: ora l'app non lo usa né lo descrive più, quindi lo si toglie
-    /// (best effort, mai un errore).
+    /// Le versioni 1.0 lasciavano il file <c>pro.dat</c> nella cartella dei dati:
+    /// ora non serve più, quindi lo si toglie (best effort, mai un errore).
     /// </summary>
     private static void DeleteLegacyProFile()
     {

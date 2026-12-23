@@ -101,7 +101,15 @@ public class CmsBase64Tests
     [Fact]
     public void RealFile_PemFormat_IsOpened_WhenPresent()
     {
-        const string path = @"C:\Dev\aprip7m-docs\APRIP7M\aprip7m_test_files\p7m\09_p7m_pem_format.pdf.p7m";
+        // File vero, fuori dal repository: la cartella si indica con la variabile
+        // d'ambiente APRIP7M_TEST_FILES. Senza, il test non controlla niente.
+        var folder = Environment.GetEnvironmentVariable("APRIP7M_TEST_FILES");
+        if (string.IsNullOrWhiteSpace(folder))
+        {
+            return;
+        }
+
+        var path = Path.Combine(folder, "p7m", "09_p7m_pem_format.pdf.p7m");
         if (!File.Exists(path))
         {
             return;

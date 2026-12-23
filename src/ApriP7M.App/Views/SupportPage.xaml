@@ -17,9 +17,8 @@
                        Style="{StaticResource StrongTextStyle}"
                        TextWrapping="Wrap" />
 
-            <!-- Testo in prima persona, adattato da "Due parole da chi l'ha
-                 fatto" del sito: qui l'app è tutta gratuita, niente parti
-                 a pagamento né prezzi, le donazioni non sbloccano nulla. -->
+            <!-- Testo in prima persona: l'app è tutta gratuita e le donazioni
+                 non sbloccano nulla. -->
             <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                     BorderThickness="1" CornerRadius="8" Padding="24">
@@ -36,8 +35,7 @@
                 </StackPanel>
             </Border>
 
-            <!-- Voci da confermare con Luigi: niente certificato di firma, che
-                 l'app non usa (nessuna voce da inventare). -->
+            <!-- A cosa servono le donazioni. -->
             <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                     BorderThickness="1" CornerRadius="8" Padding="24">

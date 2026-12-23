@@ -10,8 +10,8 @@ Aree sensibili:
 
 - Parsing CMS/PKCS#7/CAdES (BouncyCastle)
 - Estrazione archivi ZIP (rischio *zip slip* / path traversal)
-- Trasformazione XSLT delle fatture (rischio XXE / entità esterne)
-- Anteprima in WebView2 (deve restare isolata, senza accesso di rete)
+- Lettura dell'XML delle fatture (rischio XXE / entità esterne)
+- Anteprima in WebView2 (deve restare isolata: nessuna navigazione verso siti esterni; i link si aprono nel browser solo dopo conferma)
 
 ## Segnalare una vulnerabilità
 
@@ -38,5 +38,5 @@ libero, la tempistica di fix dipende dalla gravità.
 
 - Estrazione ZIP con validazione dei percorsi (no path traversal).
 - Parser XML con risoluzione delle entità esterne disabilitata (no XXE).
-- WebView2 configurata senza navigazione esterna né accesso di rete.
+- WebView2 configurata senza navigazione verso siti esterni: i link si aprono nel browser solo dopo conferma.
 - File temporanei ripuliti; nessun contenuto documento nei log.

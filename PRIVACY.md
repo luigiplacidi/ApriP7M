@@ -15,7 +15,7 @@ fuori dal tuo computer.
 - **Nessuna telemetria automatica.** Nessun tracciamento dell'uso.
 - **Nessun servizio in background.** L'app non si avvia con Windows e non installa
   servizi.
-- **Nessun privilegio amministrativo** richiesto, salvo dove strettamente necessario.
+- **Nessun privilegio amministrativo** richiesto.
 
 ## Quando l'app si collega a internet
 

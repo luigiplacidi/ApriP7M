@@ -530,7 +530,7 @@ public class BatchExtractOriginalTests : IDisposable
     }
 
     // ------------------------------------------------------------------
-    // Revisione, giro 1
+    // Casi limite
     // ------------------------------------------------------------------
 
     [Theory]
@@ -758,7 +758,7 @@ public class BatchExtractOriginalTests : IDisposable
     }
 
     // ------------------------------------------------------------------
-    // Revisione, giro 2
+    // Altri casi limite
     // ------------------------------------------------------------------
 
     [Theory]
@@ -840,7 +840,7 @@ public class BatchExtractOriginalTests : IDisposable
     }
 
     // ------------------------------------------------------------------
-    // Revisione, giro 3: avanzamento del controllo preliminare
+    // Avanzamento del controllo preliminare
     // ------------------------------------------------------------------
 
     [Fact]

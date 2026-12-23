@@ -9,12 +9,12 @@ Prima di proporre una modifica, tieni presente i vincoli del progetto. Una PR ch
 li viola non potrà essere accettata:
 
 - **Nessun upload di file.** Niente cloud, niente invio di documenti online.
-- **Niente telemetria continua.** La diagnostica è opt-in, manuale e minimizzata.
+- **Nessuna telemetria automatica.** I dettagli per l'assistenza sono facoltativi, manuali e minimizzati.
 - **Niente verifica legale della firma.** Apri P7M *estrae* il contenuto, non
   certifica la validità della firma digitale.
 - **Niente nei log che identifichi un documento** (contenuto, nome file completo,
   percorso).
-- **Niente file di test reali nel repository** (vedi sezione test corpus).
+- **Niente file di test reali nel repository:** i test creano da soli i documenti di prova.
 
 ## Come iniziare
 

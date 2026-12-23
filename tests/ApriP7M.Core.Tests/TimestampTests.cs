@@ -533,7 +533,7 @@ public class TimestampTests
     }
 
     private static SignatureInfo Sig(string name, DateTime? time = null) =>
-        new(1, name, null, "Aruba PEC S.p.A.",
+        new(1, name, null, "Firma Sicura Esempio S.p.A.",
             new DateTime(2024, 1, 1, 0, 0, 0, DateTimeKind.Utc), new DateTime(2027, 1, 1, 0, 0, 0, DateTimeKind.Utc),
             time, SignatureIntegrity.Intact, true, time is null ? null : true);
 

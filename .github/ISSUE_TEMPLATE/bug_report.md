@@ -26,6 +26,7 @@ Cosa è successo? Cosa ti aspettavi che succedesse?
 - [ ] `.xml.p7m`
 - [ ] `.xml` (fattura)
 - [ ] `.zip`
+- [ ] `.tsd` / `.m7m`
 - [ ] Altro:
 
 ## Ambiente
@@ -33,10 +34,10 @@ Cosa è successo? Cosa ti aspettavi che succedesse?
 - Versione ApriP7M:
 - Versione Windows:
 
-## Diagnostica anonima (opzionale)
+## Nota tecnica (facoltativa)
 
-Se hai usato "Invia diagnostica anonima", incolla qui il testo mostrato in anteprima
-(solo metadati tecnici, **mai** contenuto di documenti):
+Se dopo una chiusura improvvisa l'app ti ha mostrato la nota tecnica, puoi incollarla
+qui: non contiene documenti, nomi di file né cartelle.
 
 ```
 (incolla qui)

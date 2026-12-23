@@ -15,10 +15,4 @@
     <InternalsVisibleTo Include="ApriP7M.Core.Tests" />
   </ItemGroup>
 
-  <ItemGroup>
-    <None Update="Invoice\Resources\fattura-ordinaria.xsl">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </None>
-  </ItemGroup>
-
 </Project>

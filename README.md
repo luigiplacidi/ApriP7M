@@ -104,7 +104,7 @@ Apri P7M **non** firma documenti e **non** fa una verifica della firma con valor
 legale: legge dal file chi ha firmato e riporta quello che dichiara il certificato
 ("Firma qualificata (secondo il certificato)"), ma non controlla elenchi ufficiali,
 catene di certificati né revoche. Per il valore legale usa il programma del tuo
-certificatore, per esempio Dike o ArubaSign.
+certificatore, cioè di chi ti ha dato la firma digitale.
 
 Apri P7M inoltre **non** invia PEC, **non** gestisce la conservazione sostitutiva,
 **non** richiede login, **non** manda informazioni su come la usi, **non** resta
@@ -138,7 +138,7 @@ Tutti i dettagli sono nella pagina Privacy dell'app e su
 | Runtime | .NET 10 (LTS) |
 | UI | WinUI 3 + Windows App SDK 2.2 (Fluent Design, tema chiaro/scuro) |
 | CMS / PKCS#7 / CAdES / marca temporale | BouncyCastle (estrazione del contenuto e lettura dei dati della firma, **non** verifica con valore legale) |
-| Fattura XML → PDF | XSLT → HTML + QuestPDF |
+| Fattura XML → PDF | Lettura dell'XML + QuestPDF |
 | Anteprima | WebView2 (solo visualizzatore locale) |
 | Distribuzione | Microsoft Store (MSIX) + installer standalone |
 

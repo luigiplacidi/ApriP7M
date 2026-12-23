@@ -8,8 +8,8 @@ using Xunit;
 namespace ApriP7M.Core.Tests;
 
 /// <summary>
-/// Promessa pubblica: il PDF di cortesia della versione gratuita resta IDENTICO
-/// a quello della versione già pubblicata. Qui confrontiamo, byte per byte, il
+/// Promessa pubblica: il PDF di cortesia resta IDENTICO a quello della
+/// versione 1.0.12. Qui confrontiamo, byte per byte, il
 /// renderer attuale (tema Classico e nessun tema) con una copia congelata del
 /// renderer pubblicato. Le sole differenze ammesse sono le date di creazione
 /// incorporate nel PDF, che cambiano a ogni generazione.

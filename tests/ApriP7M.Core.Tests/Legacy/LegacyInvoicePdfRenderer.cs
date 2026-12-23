@@ -1,5 +1,5 @@
 // COPIA CONGELATA del renderer della versione pubblicata (1.0.12), usata SOLO
-// dai test per garantire che il PDF della versione gratuita resti identico.
+// dai test per garantire che il PDF di cortesia resti identico.
 // Non modificarla: se il test fallisce, è il renderer nuovo a essere cambiato.
 
 using ApriP7M.Core.Invoice;

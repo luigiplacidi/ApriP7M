@@ -16,7 +16,7 @@ Descrivi cosa dovrebbe fare ApriP7M.
 
 ## Coerenza con il progetto
 
-ApriP7M resta semplice, gratuito, offline e rispettoso della privacy. La proposta:
+ApriP7M resta semplice, gratuito, sul tuo PC e rispettoso della privacy. La proposta:
 
 - [ ] **non** richiede upload di file o cloud
 - [ ] **non** richiede login o registrazione

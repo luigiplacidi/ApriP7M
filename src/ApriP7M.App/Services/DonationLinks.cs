@@ -1,9 +1,9 @@
 namespace ApriP7M.App.Services;
 
 /// <summary>
-/// Link per il sostegno al progetto, in un unico punto. Per aggiungere
-/// Satispay basta incollarne l'URL qui: il pulsante compare da solo dove
-/// serve (nell'app e nell'invito discreto dopo l'apertura di un documento).
+/// Link per il sostegno al progetto (PayPal e Satispay), in un unico punto:
+/// i pulsanti compaiono da soli dove servono (nell'app e nell'invito discreto
+/// dopo l'apertura di un documento).
 /// </summary>
 public static class DonationLinks
 {

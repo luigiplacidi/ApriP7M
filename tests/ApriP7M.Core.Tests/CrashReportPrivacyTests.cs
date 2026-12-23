@@ -6,7 +6,7 @@ namespace ApriP7M.Core.Tests;
 
 /// <summary>
 /// Il rapporto di crash e il registro degli errori non devono contenere nomi di
-/// file, cartelle, nomi utente né valori letti dal documento (audit privacy I1).
+/// file, cartelle, nomi utente né valori letti dal documento.
 /// </summary>
 public class CrashReportPrivacyTests
 {

@@ -7,7 +7,7 @@ using Xunit;
 namespace ApriP7M.Core.Tests;
 
 /// <summary>
-/// Correttezza dei dati della conversione in blocco, dai rilievi dell'audit:
+/// Correttezza dei dati della conversione in blocco:
 /// la stessa fattura da due file non raddoppia PDF e totali, il totale mancante
 /// si vede, l'elenco dopo un'interruzione si dichiara parziale, le fatture
 /// semplificate hanno un messaggio vero, date con fuso orario, "Sostituisci"
@@ -499,7 +499,7 @@ public class BatchCorrectnessTests : IDisposable
     }
 
     // ------------------------------------------------------------------
-    // Revisione, giro 1
+    // Altri casi limite
     // ------------------------------------------------------------------
 
     // 1 — autofatture (TD17 e simili): fornitore estero, numero e data del cliente.
